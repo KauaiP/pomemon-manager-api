@@ -1,0 +1,65 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.PokemonController = void 0;
+class PokemonController {
+    listPokemonsUseCase;
+    createPokemonUseCase;
+    getByIdPokemon;
+    deletePokemon;
+    updatePokemon;
+    constructor(listPokemonsUseCase, createPokemonUseCase, getByIdPokemon, deletePokemon, updatePokemon) {
+        this.listPokemonsUseCase = listPokemonsUseCase;
+        this.createPokemonUseCase = createPokemonUseCase;
+        this.getByIdPokemon = getByIdPokemon;
+        this.deletePokemon = deletePokemon;
+        this.updatePokemon = updatePokemon;
+    }
+    async create(req, res) {
+        const { id, name, type, hp } = req.body;
+        // eslint-disable-next-line prettier/prettier
+        const pokemon = await this.createPokemonUseCase.execute({ id, name, type, hp });
+        return res.status(201).json({
+            message: 'Pokemon criado com sucesso!',
+            data: { id: pokemon.id, name: pokemon.name, type: pokemon.type, hp: pokemon.hp },
+        });
+    }
+    async list(req, res) {
+        const pokemons = await this.listPokemonsUseCase.execute();
+        const formattedPokemons = pokemons.map((p) => ({
+            id: p.id,
+            name: p.name,
+            type: p.type,
+            hp: p.hp
+        }));
+        return res.status(200).json({ data: formattedPokemons });
+    }
+    async getById(req, res) {
+        const { id } = req.params;
+        const pokemon = await this.getByIdPokemon.execute(String(id));
+        return res.status(200).json({
+            message: "Pokemon encontrado com sucesso",
+            data: pokemon
+        });
+    }
+    async delete(req, res) {
+        const { id } = req.params;
+        await this.deletePokemon.execute(String(id));
+        return res.status(200).json({ message: 'Pokemon deletado com sucesso' });
+    }
+    async update(req, res) {
+        const { id } = req.params;
+        const { name, type, hp } = req.body;
+        if (typeof id !== 'string') {
+            return res.status(400).json({ error: 'ID inválido.' });
+        }
+        const pokemonUpdated = await this.updatePokemon.execute({
+            id,
+            data: { name, type, hp },
+        });
+        return res.status(200).json({
+            message: 'Pokemon atualizado com sucesso',
+            data: pokemonUpdated,
+        });
+    }
+}
+exports.PokemonController = PokemonController;

@@ -39,6 +39,7 @@ export class InMemoryPokemonRepository implements IPokemonRepository {
       name: data.name ?? existente.name,
       type: data.type ?? existente.type,
       hp: data.hp ?? existente.hp,
+      level: data.level ?? existente.level,
     });
 
     this.pokemons[index] = atualizado;
@@ -54,5 +55,25 @@ export class InMemoryPokemonRepository implements IPokemonRepository {
 
     this.pokemons.splice(index, 1);
     return true;
+  }
+
+  async updateLevel(id: string, level: number): Promise<void> {
+    const index = this.pokemons.findIndex((p) => p.id === id);
+
+    if (index === -1) {
+      throw new Error('erro');
+    }
+
+    const existente = this.pokemons[index];
+
+    const atualizado = new Pokemon({
+      id: existente.id,
+      name: existente.name,
+      type: existente.type,
+      hp: existente.hp,
+      level,
+    });
+
+    this.pokemons[index] = atualizado;
   }
 }

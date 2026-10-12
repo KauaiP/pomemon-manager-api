@@ -175,4 +175,43 @@ pokemonRoutes.delete('/:id', (req, res) => {
   return pokemonController.delete(req, res);
 });
 
+pokemonRoutes.patch('/:id/level', (req, res) => {
+  /*
+    #swagger.tags = ['Pokemons']
+    #swagger.summary = 'Atualiza o level de um pokemon'
+    #swagger.parameters['id'] = {
+      in: 'path',
+      required: true,
+      type: 'string',
+      example: '1'
+    }
+    #swagger.requestBody = {
+      required: true,
+      content: {
+        'application/json': {
+          schema: {
+            type: 'object',
+            required: ['level'],
+            properties: {
+              level: { type: 'integer', example: 15 }
+            }
+          }
+        }
+      }
+    }
+    #swagger.responses[200] = {
+      description: 'Level atualizado com sucesso.'
+    }
+    #swagger.responses[400] = {
+      description: 'Level inválido ou pokemon não encontrado.',
+      content: {
+        'application/json': {
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+        }
+      }
+    }
+  */
+  return pokemonController.updateLevel(req, res);
+});
+
 export { pokemonRoutes };

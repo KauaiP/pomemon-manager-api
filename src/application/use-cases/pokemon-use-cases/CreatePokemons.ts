@@ -7,6 +7,7 @@ interface CreatePokemonDTO {
   name: string;
   type: string;
   hp: number;
+  level: number;
 }
 
 export class CreatePokemonUseCase {

@@ -3,6 +3,7 @@ export interface PokemonProps {
   name: string;
   type: string;
   hp: number;
+  level: number;
 }
 
 export class Pokemon {
@@ -42,5 +43,13 @@ export class Pokemon {
 
   set hp(hp: number) {
     this.hp = hp;
+  }
+
+  set level(level: number) {
+    this.level = level;
+  }
+
+  get level() {
+    return this.level;
   }
 }
