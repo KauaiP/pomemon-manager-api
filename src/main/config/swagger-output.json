@@ -302,6 +302,39 @@
         }
       }
     },
+    "/api/v1/users/import/{nameOrId}": {
+      "post": {
+        "tags": [
+          "Pokemons"
+        ],
+        "summary": "Importa um Pokémon da PokeAPI para o catálogo",
+        "description": "Busca por nome ou número (ex.: pikachu, 25) e cadastra no catálogo com level 1.",
+        "parameters": [
+          {
+            "name": "nameOrId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Pokémon importado"
+          },
+          "404": {
+            "description": "Não existe na PokeAPI"
+          },
+          "409": {
+            "description": "Já existe no catálogo"
+          },
+          "502": {
+            "description": "PokeAPI indisponível"
+          }
+        }
+      }
+    },
     "/api/v1/trainers/": {
       "get": {
         "tags": [
@@ -447,6 +480,117 @@
           },
           "400": {
             "description": "ID inválido"
+          },
+          "404": {
+            "description": "Treinador não encontrado"
+          }
+        }
+      }
+    },
+    "/api/v1/pokedex/search": {
+      "get": {
+        "tags": [
+          "Pokedex"
+        ],
+        "summary": "Consulta um Pokémon direto na PokeAPI",
+        "description": "Busca por nome (ex.: pikachu) e devolve o DTO formatado: id, nome, tipos, imagem e atributos base.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "description": "Nome do Pokémon",
+            "required": true,
+            "example": "pikachu",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pokémon encontrado"
+          },
+          "400": {
+            "description": "Parâmetro inválido"
+          },
+          "404": {
+            "description": "Não existe na PokeAPI"
+          },
+          "502": {
+            "description": "PokeAPI indisponível"
+          }
+        }
+      }
+    },
+    "/api/v1/trainers/{trainerId}/captures": {
+      "post": {
+        "tags": [
+          "Trainers"
+        ],
+        "summary": "Captura um Pokémon para o time do treinador",
+        "description": "Busca imagem, atributos e tipos na PokeAPI e salva a captura. Regra: máximo de 6 Pokémon no time ativo.",
+        "parameters": [
+          {
+            "name": "trainerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Pokémon capturado"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "404": {
+            "description": "Treinador ou Pokémon não encontrado"
+          },
+          "422": {
+            "description": "Time ativo já está cheio (6 Pokémon)"
+          },
+          "502": {
+            "description": "PokeAPI indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaptureInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trainers/{trainerId}/team": {
+      "get": {
+        "tags": [
+          "Trainers"
+        ],
+        "summary": "Lista o time atual do treinador",
+        "description": "",
+        "parameters": [
+          {
+            "name": "trainerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Time ativo do treinador"
+          },
+          "400": {
+            "description": "trainerId inválido"
           },
           "404": {
             "description": "Treinador não encontrado"

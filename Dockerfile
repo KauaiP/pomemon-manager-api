@@ -15,7 +15,9 @@ RUN npm ci
 COPY . .
 
 # Gera o swagger-output.json e compila o TypeScript para /dist (tsc + tsc-alias)
-RUN npm run swagger && npm run build \
+RUN apk add --no-cache openssl
+RUN npx prisma generate \
+    && npm run swagger && npm run build \
     && cp src/main/config/swagger-output.json "$(dirname "$(find dist -name swagger.js | head -n 1)")/swagger-output.json"
 # ==========================================
 # Estágio 2: Runner (Ambiente de Execução)
@@ -31,6 +33,8 @@ COPY package*.json ./
 
 # Instala APENAS as dependências de produção
 RUN npm ci --omit=dev && npm cache clean --force
+RUN apk add --no-cache openssl
+COPY --from=builder /usr/src/app/node_modules/.prisma ./node_modules/.prisma
 
 # Copia a pasta /dist gerada no estágio de build
 COPY --from=builder /usr/src/app/dist ./dist

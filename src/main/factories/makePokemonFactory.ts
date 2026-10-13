@@ -5,9 +5,11 @@ import { DeletePokemonUseCase } from '@application/use-cases/pokemon-use-cases/D
 import { UpdatePokemonUseCase } from '@application/use-cases/pokemon-use-cases/UpdatePokemon';
 import { UpdatePokemonLevelUseCase } from '@application/use-cases/pokemon-use-cases/UpdatePokemonLevel';
 import { PokemonController } from '@infrastructure/http/controllers/pokemon.controller';
-import { PgUserRepository } from '@infrastructure/database/postgres/pgPokemon.repository';
+import { PrismaPokemonRepository } from '@infrastructure/database/prismaPokemonRepository';
+import { PokeApiGateway } from '@infrastructure/providers/PokeApiGateway';
+import { ImportPokemonFromPokeApiUseCase } from '@application/use-cases/pokemon-use-cases/ImportPokemonFromPokeApi';
 
-const pokemonRepository = new PgUserRepository();
+const pokemonRepository = new PrismaPokemonRepository();
 
 export function makePokemonController(): PokemonController {
   const listPokemonsUseCase = new ListPokemonsUseCase(pokemonRepository);
@@ -17,6 +19,11 @@ export function makePokemonController(): PokemonController {
   const updatePokemon = new UpdatePokemonUseCase(pokemonRepository);
   // eslint-disable-next-line prettier/prettier
   const updatePokemonLevelUseCase = new UpdatePokemonLevelUseCase(pokemonRepository);
+  const pokeApiGateway = new PokeApiGateway();
+  const importPokemonFromPokeApi = new ImportPokemonFromPokeApiUseCase(
+    pokemonRepository,
+    pokeApiGateway,
+  );
 
   return new PokemonController(
     listPokemonsUseCase,
@@ -25,5 +32,6 @@ export function makePokemonController(): PokemonController {
     deletePokemon,
     updatePokemon,
     updatePokemonLevelUseCase,
+    importPokemonFromPokeApi,
   );
 }

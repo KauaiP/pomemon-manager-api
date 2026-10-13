@@ -1,0 +1,28 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Pokemon {
+  id    String @id @db.VarChar(20)
+  name  String @db.VarChar(100)
+  type  String @db.VarChar(30)
+  hp    Int
+  level Int    @default(1)
+
+  @@map("pokemon")
+}
+
+model Trainer {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String    @db.VarChar(150)
+  email     String    @unique @db.VarChar(255)
+  city      String    @db.VarChar(100)
+  createdAt DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("trainers")
+}

@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Pokemon {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.VarChar(20)
+  name      String    @db.VarChar(100)
+  type      String    @db.VarChar(30)
+  hp        Int
+  level     Int       @default(1)
+  createdAt DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("pokemon")
+}
+
+model Trainer {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String    @db.VarChar(150)
+  email     String    @unique @db.VarChar(255)
+  city      String    @db.VarChar(100)
+  createdAt DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
+   captures Capture[]
+
+  @@map("trainers")
+}
+
+model Capture {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  trainerId      String   @map("trainer_id") @db.Uuid
+  pokeapiId      Int      @map("pokeapi_id")
+  name           String   @db.VarChar(100)
+  imageUrl       String?  @map("image_url")
+  types          String[]
+  hp             Int
+  attack         Int
+  defense        Int
+  specialAttack  Int      @map("special_attack")
+  specialDefense Int      @map("special_defense")
+  speed          Int
+  isActive       Boolean  @default(true) @map("is_active")
+  capturedAt     DateTime @default(now()) @map("captured_at") @db.Timestamptz(6)
+
+  trainer Trainer @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+
+  @@index([trainerId])
+  @@map("captures")
+}

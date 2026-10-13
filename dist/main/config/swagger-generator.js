@@ -21,6 +21,10 @@ const doc = {
             name: 'Pokemons',
             description: 'Endpoints de gerenciamento de pokemons',
         },
+        {
+            name: 'Trainers',
+            description: 'Endpoints de gerenciamento de treinadores',
+        },
     ],
     definitions: {
         Pokemon: {
@@ -42,6 +46,23 @@ const doc = {
         },
         ErrorResponse: {
             error: 'Pokémon não encontrado no catálogo.',
+        },
+        Trainer: {
+            id: '3f2b8c1e-9a4d-4e7b-8c11-2d5f6a7b8c90',
+            name: 'Ash Ketchum',
+            email: 'ash@pallet.com',
+            city: 'Pallet Town',
+            createdAt: '2026-10-12T03:00:00.000Z',
+        },
+        TrainerInput: {
+            $name: 'Ash Ketchum',
+            $email: 'ash@pallet.com',
+            $city: 'Pallet Town',
+        },
+        TrainerUpdate: {
+            name: 'Ash Ketchum',
+            email: 'ash@pallet.com',
+            city: 'Pallet Town',
         },
     },
 };

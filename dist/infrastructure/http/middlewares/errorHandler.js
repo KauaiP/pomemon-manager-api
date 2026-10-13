@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.errorHandler = errorHandler;
-const app_error_1 = require("../../../domain/errors/app-error.js");
+const app_error_1 = require("@domain/errors/app-error");
 function errorHandler(error, req, res, _next) {
     if (error instanceof app_error_1.AppError) {
         return res.status(error.statusCode).json({

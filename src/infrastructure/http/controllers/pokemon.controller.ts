@@ -6,6 +6,7 @@ import { getByIdUseCase } from '@application/use-cases/pokemon-use-cases/GetById
 import { DeletePokemonUseCase } from '@application/use-cases/pokemon-use-cases/DeletePokemon';
 import { UpdatePokemonUseCase } from '@application/use-cases/pokemon-use-cases/UpdatePokemon';
 import { UpdatePokemonLevelUseCase } from '@application/use-cases/pokemon-use-cases/UpdatePokemonLevel';
+import { ImportPokemonFromPokeApiUseCase } from '@application/use-cases/pokemon-use-cases/ImportPokemonFromPokeApi';
 
 export class PokemonController {
   constructor(
@@ -14,7 +15,8 @@ export class PokemonController {
     private getByIdPokemon: getByIdUseCase,
     private deletePokemon: DeletePokemonUseCase,
     private updatePokemon: UpdatePokemonUseCase,
-    private updatePokemonLevel: UpdatePokemonLevelUseCase
+    private updatePokemonLevel: UpdatePokemonLevelUseCase,
+    private importPokemonFromPokeApi: ImportPokemonFromPokeApiUseCase
   ) {}
 
   async create(req: Request, res: Response): Promise<Response> {
@@ -93,6 +95,13 @@ export class PokemonController {
 
     return res.status(200).json({
       message: 'Level atualizado com sucesso',
+    });
+  }
+
+  async importFromPokeApi(req: Request, res: Response) {
+    const pokemon = await this.importPokemonFromPokeApi.execute(String(req.params.nameOrId));
+    return res.status(201).json({
+      id: pokemon.id, name: pokemon.name, type: pokemon.type, hp: pokemon.hp, level: pokemon.level,
     });
   }
 

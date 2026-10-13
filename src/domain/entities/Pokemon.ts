@@ -18,7 +18,7 @@ export class Pokemon {
   }
 
   set id(id: string) {
-    this.id = id;
+    this.props.id = id;
   }
 
   get name() {
@@ -26,7 +26,7 @@ export class Pokemon {
   }
 
   set name(name: string) {
-    this.name = name;
+    this.props.name = name;
   }
 
   get type() {
@@ -34,7 +34,7 @@ export class Pokemon {
   }
 
   set type(type: string) {
-    this.type = type;
+    this.props.type = type;
   }
 
   get hp() {
@@ -42,14 +42,14 @@ export class Pokemon {
   }
 
   set hp(hp: number) {
-    this.hp = hp;
+    this.props.hp = hp;
   }
 
   set level(level: number) {
-    this.level = level;
+    this.props.level = level;
   }
 
   get level() {
-    return this.level;
+    return this.props.level;
   }
 }

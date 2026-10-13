@@ -1,11 +1,23 @@
 import { Router } from 'express';
 import { makePokemonController } from '@main/factories/makePokemonFactory';
+import { validate } from '@infrastructure/http/middlewares/validate';
+import {
+  pokemonIdParamSchema,
+  listPokemonsQuerySchema,
+  createPokemonBodySchema,
+  updatePokemonBodySchema,
+  updatePokemonLevelBodySchema,
+  importPokemonParamSchema,
+} from '@infrastructure/http/schemas/pokemon.schemas';
 
 const pokemonRoutes = Router();
 const pokemonController = makePokemonController();
 
-pokemonRoutes.get('/', (req, res) => {
-  /*
+pokemonRoutes.get(
+  '/',
+  validate({ query: listPokemonsQuerySchema }),
+  (req, res) => {
+    /*
     #swagger.tags = ['Pokemons']
     #swagger.summary = 'Lista todos os pokemons'
     #swagger.description = 'Endpoint para listar pokemons cadastrados, com filtro opcional por tipo.'
@@ -27,11 +39,15 @@ pokemonRoutes.get('/', (req, res) => {
       }
     }
   */
-  return pokemonController.list(req, res);
-});
+    return pokemonController.list(req, res);
+  },
+);
 
-pokemonRoutes.get('/:id', (req, res) => {
-  /*
+pokemonRoutes.get(
+  '/:id',
+  validate({ params: pokemonIdParamSchema }),
+  (req, res) => {
+    /*
     #swagger.tags = ['Pokemons']
     #swagger.summary = 'Busca um pokemon pelo ID'
     #swagger.parameters['id'] = {
@@ -57,11 +73,15 @@ pokemonRoutes.get('/:id', (req, res) => {
       }
     }
   */
-  return pokemonController.getById(req, res);
-});
+    return pokemonController.getById(req, res);
+  },
+);
 
-pokemonRoutes.post('/', (req, res) => {
-  /*
+pokemonRoutes.post(
+  '/',
+  validate({ body: createPokemonBodySchema }),
+  (req, res) => {
+    /*
     #swagger.tags = ['Pokemons']
     #swagger.summary = 'Cria um novo pokemon'
     #swagger.requestBody = {
@@ -95,11 +115,15 @@ pokemonRoutes.post('/', (req, res) => {
       }
     }
   */
-  return pokemonController.create(req, res);
-});
+    return pokemonController.create(req, res);
+  },
+);
 
-pokemonRoutes.put('/:id', (req, res) => {
-  /*
+pokemonRoutes.put(
+  '/:id',
+  validate({ params: pokemonIdParamSchema, body: updatePokemonBodySchema }),
+  (req, res) => {
+    /*
     #swagger.tags = ['Pokemons']
     #swagger.summary = 'Atualiza um pokemon existente'
     #swagger.parameters['id'] = {
@@ -147,11 +171,15 @@ pokemonRoutes.put('/:id', (req, res) => {
       }
     }
   */
-  return pokemonController.update(req, res);
-});
+    return pokemonController.update(req, res);
+  },
+);
 
-pokemonRoutes.delete('/:id', (req, res) => {
-  /*
+pokemonRoutes.delete(
+  '/:id',
+  validate({ params: pokemonIdParamSchema }),
+  (req, res) => {
+    /*
     #swagger.tags = ['Pokemons']
     #swagger.summary = 'Remove um pokemon do catálogo'
     #swagger.parameters['id'] = {
@@ -172,11 +200,18 @@ pokemonRoutes.delete('/:id', (req, res) => {
       }
     }
   */
-  return pokemonController.delete(req, res);
-});
+    return pokemonController.delete(req, res);
+  },
+);
 
-pokemonRoutes.patch('/:id/level', (req, res) => {
-  /*
+pokemonRoutes.patch(
+  '/:id/level',
+  validate({
+    params: pokemonIdParamSchema,
+    body: updatePokemonLevelBodySchema,
+  }),
+  (req, res) => {
+    /*
     #swagger.tags = ['Pokemons']
     #swagger.summary = 'Atualiza o level de um pokemon'
     #swagger.parameters['id'] = {
@@ -211,7 +246,25 @@ pokemonRoutes.patch('/:id/level', (req, res) => {
       }
     }
   */
-  return pokemonController.updateLevel(req, res);
-});
+    return pokemonController.updateLevel(req, res);
+  },
+);
+
+pokemonRoutes.post(
+  '/import/:nameOrId',
+  validate({ params: importPokemonParamSchema }),
+  (req, res) => {
+    /*
+    #swagger.tags = ['Pokemons']
+    #swagger.summary = 'Importa um Pokémon da PokeAPI para o catálogo'
+    #swagger.description = 'Busca por nome ou número (ex.: pikachu, 25) e cadastra no catálogo com level 1.'
+    #swagger.responses[201] = { description: 'Pokémon importado' }
+    #swagger.responses[404] = { description: 'Não existe na PokeAPI' }
+    #swagger.responses[409] = { description: 'Já existe no catálogo' }
+    #swagger.responses[502] = { description: 'PokeAPI indisponível' }
+  */
+    return pokemonController.importFromPokeApi(req, res);
+  },
+);
 
 export { pokemonRoutes };
