@@ -1,7 +1,10 @@
-import { Capture } from '@domain/entities/Capture';
+import { Pokemon } from '@domain/entities/Pokemon';
+import { TrainerPokemon } from '@domain/entities/TrainerPokemon';
 import { AppError } from '@domain/errors/app-error';
+import { NotFoundError } from '@domain/errors/NotFoundError';
 import { IPokeApiGateway } from '@domain/gateways/IPokeApiGateway';
-import { ICaptureRepository } from '@domain/repositories/ICaptureRepository';
+import { IPokemonRepository } from '@domain/repositories/IPokemonRepository';
+import { ITrainerPokemonRepository } from '@domain/repositories/ITrainerPokemonRepository';
 import { ITrainerRepository } from '@domain/repositories/ITrainerRepository';
 import { MAX_ACTIVE_TEAM_SIZE } from '@domain/rules/team.rules';
 
@@ -13,32 +16,26 @@ export interface CapturePokemonInput {
 export class CapturePokemonUseCase {
   constructor(
     private trainerRepository: ITrainerRepository,
-    private captureRepository: ICaptureRepository,
+    private pokemonRepository: IPokemonRepository,
+    private trainerPokemonRepository: ITrainerPokemonRepository,
     private pokeApiGateway: IPokeApiGateway,
   ) {}
 
   async execute({
     trainerId,
     pokemonName,
-  }: CapturePokemonInput): Promise<Capture> {
+  }: CapturePokemonInput): Promise<TrainerPokemon> {
     // 1) O treinador existe? (checa antes de gastar uma chamada externa)
     const trainer = await this.trainerRepository.findById(trainerId);
-    if (!trainer) throw new AppError('Treinador não encontrado', 404);
+    if (!trainer) throw new NotFoundError('Treinador não encontrado');
 
-    // 2) Busca imagem, atributos base e tipos na PokeAPI
-    const external = await this.pokeApiGateway.getPokemon(pokemonName);
-    if (!external) throw new AppError('Pokémon não encontrado na PokeAPI', 404);
+    // 2) Pega o Pokémon do catálogo; se ainda não estiver lá, traz da PokéAPI
+    const pokemon = await this.findOrImport(pokemonName);
 
     // 3) Regra de negócio + persistência (atômico): máximo de 6 no time ativo
-    const capture = await this.captureRepository.addToTeamIfNotFull(
+    const capture = await this.trainerPokemonRepository.addToTeamIfNotFull(
       trainerId,
-      {
-        pokeapiId: external.id,
-        name: external.name,
-        imageUrl: external.imageUrl,
-        types: external.types,
-        stats: external.stats,
-      },
+      pokemon.id,
       MAX_ACTIVE_TEAM_SIZE,
     );
 
@@ -50,5 +47,15 @@ export class CapturePokemonUseCase {
     }
 
     return capture;
+  }
+
+  private async findOrImport(name: string): Promise<Pokemon> {
+    const local = await this.pokemonRepository.findByName(name.toLowerCase());
+    if (local) return local;
+
+    const external = await this.pokeApiGateway.getPokemon(name);
+    if (!external) throw new NotFoundError('Pokémon não encontrado na PokeAPI');
+
+    return this.pokemonRepository.save(external);
   }
 }

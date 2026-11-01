@@ -1,24 +1,6 @@
-export interface PokeApiStats {
-  hp: number;
-  attack: number;
-  defense: number;
-  specialAttack: number;
-  specialDefense: number;
-  speed: number;
-}
-
-export interface PokeApiPokemon {
-  id: number;
-  name: string;
-  types: string[];
-  hp: number;
-  height: number;
-  weight: number;
-  sprite: string | null;
-  imageUrl: string | null;
-  stats: PokeApiStats;
-}
+import { Pokemon } from '@domain/entities/Pokemon';
 
 export interface IPokeApiGateway {
-  getPokemon(nameOrId: string | number): Promise<PokeApiPokemon | null>;
+  /** Busca na PokéAPI por nome ou número. Retorna null se o Pokémon não existir. */
+  getPokemon(nameOrId: string | number): Promise<Pokemon | null>;
 }

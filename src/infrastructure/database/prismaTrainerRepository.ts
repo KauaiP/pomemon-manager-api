@@ -1,41 +1,28 @@
+import type { Trainer as TrainerRow } from '@prisma/client';
 import { Trainer } from '@domain/entities/Trainer';
-import ConflitError from '@domain/errors/ConflitError';
+import { ConflictError } from '@domain/errors/ConflictError';
 import {
   ITrainerRepository,
   NewTrainerData,
 } from '@domain/repositories/ITrainerRepository';
 import { prisma } from './prisma';
+import {
+  PRISMA_NOT_FOUND,
+  PRISMA_UNIQUE_VIOLATION,
+  prismaErrorCode,
+} from './prismaErrors';
 
-interface TrainerRow {
-  id: string;
-  name: string;
-  email: string;
-  city: string;
-  createdAt: Date | null;
-}
+const toEntity = (row: TrainerRow): Trainer => new Trainer(row);
 
-const toEntity = (row: TrainerRow): Trainer =>
-  new Trainer({
-    id: row.id,
-    name: row.name,
-    email: row.email,
-    city: row.city,
-    createdAt: row.createdAt ?? new Date(),
-  });
-
-const errorCode = (e: unknown): string | undefined =>
-  typeof e === 'object' && e !== null
-    ? (e as { code?: string }).code
-    : undefined;
+const DUPLICATE_EMAIL = 'Já existe um treinador com esse e-mail';
 
 export class PrismaTrainerRepository implements ITrainerRepository {
   async create(data: NewTrainerData): Promise<Trainer> {
     try {
       return toEntity(await prisma.trainer.create({ data }));
     } catch (error) {
-      // P2002 = violação de unique (e-mail duplicado)
-      if (errorCode(error) === 'P2002') {
-        throw new ConflitError('Já existe um treinador com esse e-mail');
+      if (prismaErrorCode(error) === PRISMA_UNIQUE_VIOLATION) {
+        throw new ConflictError(DUPLICATE_EMAIL);
       }
       throw error;
     }
@@ -66,10 +53,10 @@ export class PrismaTrainerRepository implements ITrainerRepository {
     try {
       return toEntity(await prisma.trainer.update({ where: { id }, data }));
     } catch (error) {
-      // P2025 = registro não encontrado
-      if (errorCode(error) === 'P2025') return null;
-      if (errorCode(error) === 'P2002') {
-        throw new ConflitError('Já existe um treinador com esse e-mail');
+      const code = prismaErrorCode(error);
+      if (code === PRISMA_NOT_FOUND) return null;
+      if (code === PRISMA_UNIQUE_VIOLATION) {
+        throw new ConflictError(DUPLICATE_EMAIL);
       }
       throw error;
     }
@@ -77,10 +64,11 @@ export class PrismaTrainerRepository implements ITrainerRepository {
 
   async delete(id: string): Promise<boolean> {
     try {
+      // As capturas do treinador são apagadas junto (onDelete: Cascade)
       await prisma.trainer.delete({ where: { id } });
       return true;
     } catch (error) {
-      if (errorCode(error) === 'P2025') return false;
+      if (prismaErrorCode(error) === PRISMA_NOT_FOUND) return false;
       throw error;
     }
   }

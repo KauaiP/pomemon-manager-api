@@ -1,6 +1,6 @@
-import { Capture } from '@domain/entities/Capture';
-import { AppError } from '@domain/errors/app-error';
-import { ICaptureRepository } from '@domain/repositories/ICaptureRepository';
+import { TrainerPokemon } from '@domain/entities/TrainerPokemon';
+import { NotFoundError } from '@domain/errors/NotFoundError';
+import { ITrainerPokemonRepository } from '@domain/repositories/ITrainerPokemonRepository';
 import { ITrainerRepository } from '@domain/repositories/ITrainerRepository';
 import { MAX_ACTIVE_TEAM_SIZE } from '@domain/rules/team.rules';
 
@@ -9,21 +9,21 @@ export interface TrainerTeamDTO {
   trainerName: string;
   size: number;
   maxSize: number;
-  pokemons: Capture[];
+  pokemons: TrainerPokemon[];
 }
 
 export class GetTrainerTeamUseCase {
   constructor(
     private trainerRepository: ITrainerRepository,
-    private captureRepository: ICaptureRepository,
+    private trainerPokemonRepository: ITrainerPokemonRepository,
   ) {}
 
   async execute(trainerId: string): Promise<TrainerTeamDTO> {
     const trainer = await this.trainerRepository.findById(trainerId);
-    if (!trainer) throw new AppError('Treinador não encontrado', 404);
+    if (!trainer) throw new NotFoundError('Treinador não encontrado');
 
     const pokemons =
-      await this.captureRepository.findActiveByTrainer(trainerId);
+      await this.trainerPokemonRepository.findActiveByTrainer(trainerId);
 
     return {
       trainerId,

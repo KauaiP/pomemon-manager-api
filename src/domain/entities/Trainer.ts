@@ -7,11 +7,7 @@ export interface TrainerProps {
 }
 
 export class Trainer {
-  private props: TrainerProps;
-
-  constructor(props: TrainerProps) {
-    this.props = props;
-  }
+  constructor(private readonly props: TrainerProps) {}
 
   get id(): string {
     return this.props.id;
@@ -27,5 +23,10 @@ export class Trainer {
   }
   get createdAt(): Date {
     return this.props.createdAt;
+  }
+
+  // Getters não entram no JSON; sem isso o res.json() devolveria { props: {...} }
+  toJSON(): TrainerProps {
+    return { ...this.props };
   }
 }

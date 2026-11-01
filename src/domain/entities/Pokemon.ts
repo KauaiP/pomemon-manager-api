@@ -1,55 +1,49 @@
-export interface PokemonProps {
-  id: string;
-  name: string;
-  type: string;
+export interface BaseStats {
   hp: number;
-  level: number;
+  attack: number;
+  defense: number;
+  specialAttack: number;
+  specialDefense: number;
+  speed: number;
+}
+
+export interface PokemonProps {
+  id: number; // número na PokéAPI (Pikachu = 25)
+  name: string;
+  types: string[];
+  imageUrl: string | null;
+  height: number;
+  weight: number;
+  stats: BaseStats;
 }
 
 export class Pokemon {
-  private props: PokemonProps;
+  constructor(private readonly props: PokemonProps) {}
 
-  constructor(props: PokemonProps) {
-    this.props = props;
-  }
-
-  get id() {
+  get id(): number {
     return this.props.id;
   }
-
-  set id(id: string) {
-    this.props.id = id;
-  }
-
-  get name() {
+  get name(): string {
     return this.props.name;
   }
-
-  set name(name: string) {
-    this.props.name = name;
+  get types(): string[] {
+    return this.props.types;
+  }
+  get imageUrl(): string | null {
+    return this.props.imageUrl;
+  }
+  get height(): number {
+    return this.props.height;
+  }
+  get weight(): number {
+    return this.props.weight;
+  }
+  get stats(): BaseStats {
+    return this.props.stats;
   }
 
-  get type() {
-    return this.props.type;
-  }
-
-  set type(type: string) {
-    this.props.type = type;
-  }
-
-  get hp() {
-    return this.props.hp;
-  }
-
-  set hp(hp: number) {
-    this.props.hp = hp;
-  }
-
-  set level(level: number) {
-    this.props.level = level;
-  }
-
-  get level() {
-    return this.props.level;
+  // Getters não entram no JSON; sem isso o res.json() devolveria { props: {...} }
+  toJSON(): PokemonProps {
+    return { ...this.props, stats: { ...this.props.stats } };
   }
 }

@@ -1,95 +1,83 @@
+import type { Pokemon as PokemonRow } from '@prisma/client';
 import { Pokemon } from '@domain/entities/Pokemon';
+import { ConflictError } from '@domain/errors/ConflictError';
 import { IPokemonRepository } from '@domain/repositories/IPokemonRepository';
 import { prisma } from './prisma';
+import { PRISMA_NOT_FOUND, prismaErrorCode } from './prismaErrors';
 
-interface PokemonRow {
-  id: string;
-  name: string;
-  type: string;
-  hp: number;
-  level: number;
-}
-
-const toEntity = (row: PokemonRow): Pokemon =>
+// Banco guarda os atributos em colunas soltas; a entidade agrupa em "stats"
+export const toPokemonEntity = (row: PokemonRow): Pokemon =>
   new Pokemon({
     id: row.id,
     name: row.name,
-    type: row.type,
-    hp: row.hp,
-    level: row.level,
+    types: row.types,
+    imageUrl: row.imageUrl,
+    height: row.height,
+    weight: row.weight,
+    stats: {
+      hp: row.hp,
+      attack: row.attack,
+      defense: row.defense,
+      specialAttack: row.specialAttack,
+      specialDefense: row.specialDefense,
+      speed: row.speed,
+    },
   });
 
-// P2025 = registro não encontrado no update/delete
-const isNotFound = (e: unknown): boolean =>
-  typeof e === 'object' &&
-  e !== null &&
-  (e as { code?: string }).code === 'P2025';
+const toRow = (pokemon: Pokemon) => ({
+  id: pokemon.id,
+  name: pokemon.name,
+  types: pokemon.types,
+  imageUrl: pokemon.imageUrl,
+  height: pokemon.height,
+  weight: pokemon.weight,
+  ...pokemon.stats,
+});
 
 export class PrismaPokemonRepository implements IPokemonRepository {
-  async findAll(): Promise<Pokemon[]> {
-    const rows = await prisma.pokemon.findMany({ orderBy: { id: 'asc' } });
-    return rows.map(toEntity);
-  }
-
-  async findByType(type: string): Promise<Pokemon[]> {
+  async findAll(type?: string): Promise<Pokemon[]> {
     const rows = await prisma.pokemon.findMany({
-      where: { type: { equals: type, mode: 'insensitive' } },
+      where: type ? { types: { has: type.toLowerCase() } } : undefined,
+      orderBy: { id: 'asc' },
     });
-    return rows.map(toEntity);
+    return rows.map(toPokemonEntity);
   }
 
-  async findById(id: string): Promise<Pokemon | null> {
+  async findById(id: number): Promise<Pokemon | null> {
     const row = await prisma.pokemon.findUnique({ where: { id } });
-    return row ? toEntity(row) : null;
+    return row ? toPokemonEntity(row) : null;
   }
 
-  async create(pokemon: Pokemon): Promise<Pokemon> {
-    const row = await prisma.pokemon.create({
-      data: {
-        id: pokemon.id,
-        name: pokemon.name,
-        type: pokemon.type,
-        hp: pokemon.hp,
-        level: pokemon.level,
-      },
+  async findByName(name: string): Promise<Pokemon | null> {
+    const row = await prisma.pokemon.findUnique({ where: { name } });
+    return row ? toPokemonEntity(row) : null;
+  }
+
+  async save(pokemon: Pokemon): Promise<Pokemon> {
+    // upsert: se duas capturas trouxerem o mesmo Pokémon ao mesmo tempo, não duplica
+    const row = await prisma.pokemon.upsert({
+      where: { id: pokemon.id },
+      create: toRow(pokemon),
+      update: {},
     });
-    return toEntity(row);
+    return toPokemonEntity(row);
   }
 
-  async update(id: string, data: Partial<Pokemon>): Promise<Pokemon | null> {
-    try {
-      const row = await prisma.pokemon.update({
-        where: { id },
-        data: {
-          name: data.name,
-          type: data.type,
-          hp: data.hp,
-          level: data.level,
-        },
-      });
-      return toEntity(row);
-    } catch (error) {
-      if (isNotFound(error)) return null;
-      throw error;
+  async delete(id: number): Promise<boolean> {
+    // Pokémon que está com algum treinador não pode sair do catálogo
+    const owners = await prisma.trainerPokemon.count({ where: { pokemonId: id } });
+    if (owners > 0) {
+      throw new ConflictError(
+        'Esse Pokémon pertence a um treinador e não pode ser removido',
+      );
     }
-  }
 
-  async updateLevel(id: string, level: number): Promise<void> {
-    // updateMany não lança erro quando o id não existe (só não altera nada)
-    await prisma.pokemon.updateMany({ where: { id }, data: { level } });
-  }
-
-  async delete(id: string): Promise<boolean> {
     try {
       await prisma.pokemon.delete({ where: { id } });
       return true;
     } catch (error) {
-      if (isNotFound(error)) return false;
+      if (prismaErrorCode(error) === PRISMA_NOT_FOUND) return false;
       throw error;
     }
-  }
-
-  async exists(id: string): Promise<boolean> {
-    return (await prisma.pokemon.count({ where: { id } })) > 0;
   }
 }

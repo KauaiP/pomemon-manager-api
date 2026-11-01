@@ -6,7 +6,7 @@ export class PokedexController {
   constructor(private searchPokedex: SearchPokedexUseCase) {}
 
   search = async (req: Request, res: Response): Promise<Response> => {
-    const entry = await this.searchPokedex.execute(String(req.query.name));
-    return res.status(200).json(entry);
+    const pokemon = await this.searchPokedex.execute(String(req.query.name));
+    return res.status(200).json(pokemon);
   };
 }

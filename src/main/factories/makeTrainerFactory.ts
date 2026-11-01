@@ -1,10 +1,10 @@
-import { TrainerController } from '@infrastructure/http/controllers/trainer.controller';
-import { CreateTrainerUseCase } from '@application/use-cases/trainer-use-cases/CreateTrainer';
-import { ListTrainersUseCase } from '@application/use-cases/trainer-use-cases/ListTrainers';
-import { GetTrainerByIdUseCase } from '@application/use-cases/trainer-use-cases/GetTrainerByID';
-import { UpdateTrainerUseCase } from '@application/use-cases/trainer-use-cases/UpdateTrainer';
-import { DeleteTrainerUseCase } from '@application/use-cases/trainer-use-cases/DeleteTrainer';
+import { CreateTrainerUseCase } from '@application/use-cases/trainer/CreateTrainer';
+import { ListTrainersUseCase } from '@application/use-cases/trainer/ListTrainers';
+import { GetTrainerByIdUseCase } from '@application/use-cases/trainer/GetTrainerById';
+import { UpdateTrainerUseCase } from '@application/use-cases/trainer/UpdateTrainer';
+import { DeleteTrainerUseCase } from '@application/use-cases/trainer/DeleteTrainer';
 import { PrismaTrainerRepository } from '@infrastructure/database/prismaTrainerRepository';
+import { TrainerController } from '@infrastructure/http/controllers/trainer.controller';
 
 export function makeTrainerController(): TrainerController {
   const trainerRepository = new PrismaTrainerRepository();

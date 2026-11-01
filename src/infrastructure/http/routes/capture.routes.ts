@@ -17,7 +17,7 @@ captureRoutes.post(
     /*
       #swagger.tags = ['Trainers']
       #swagger.summary = 'Captura um Pokémon para o time do treinador'
-      #swagger.description = 'Busca imagem, atributos e tipos na PokeAPI e salva a captura. Regra: máximo de 6 Pokémon no time ativo.'
+      #swagger.description = 'Usa o Pokémon do catálogo; se ele ainda não estiver lá, busca na PokéAPI e salva. Regra: máximo de 6 Pokémon no time ativo.'
       #swagger.requestBody = {
         required: true,
         content: { 'application/json': { schema: { $ref: '#/components/schemas/CaptureInput' } } }
@@ -26,7 +26,7 @@ captureRoutes.post(
       #swagger.responses[400] = { description: 'Dados inválidos' }
       #swagger.responses[404] = { description: 'Treinador ou Pokémon não encontrado' }
       #swagger.responses[422] = { description: 'Time ativo já está cheio (6 Pokémon)' }
-      #swagger.responses[502] = { description: 'PokeAPI indisponível' }
+      #swagger.responses[502] = { description: 'PokéAPI indisponível' }
     */
     return captureController.capture(req, res);
   },
@@ -37,12 +37,12 @@ captureRoutes.get(
   validate({ params: trainerCapturesParamSchema }),
   (req, res) => {
     /*
-    #swagger.tags = ['Trainers']
-    #swagger.summary = 'Lista o time atual do treinador'
-    #swagger.responses[200] = { description: 'Time ativo do treinador' }
-    #swagger.responses[400] = { description: 'trainerId inválido' }
-    #swagger.responses[404] = { description: 'Treinador não encontrado' }
-  */
+      #swagger.tags = ['Trainers']
+      #swagger.summary = 'Lista o time atual do treinador'
+      #swagger.responses[200] = { description: 'Time ativo do treinador' }
+      #swagger.responses[400] = { description: 'trainerId inválido' }
+      #swagger.responses[404] = { description: 'Treinador não encontrado' }
+    */
     return captureController.team(req, res);
   },
 );

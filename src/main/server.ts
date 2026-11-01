@@ -2,26 +2,26 @@ import express from 'express';
 import { setupSwagger } from '@main/config/swagger';
 import { pokemonRoutes } from '@infrastructure/http/routes/pokemon.routes';
 import { trainerRoutes } from '@infrastructure/http/routes/trainer.routes';
-import { errorHandler } from '@infrastructure/http/middlewares/errorHandler';
 import { pokedexRoutes } from '@infrastructure/http/routes/pokedex.routes';
 import { captureRoutes } from '@infrastructure/http/routes/capture.routes';
+import { errorHandler } from '@infrastructure/http/middlewares/errorHandler';
 
 const app = express();
 
 app.use(express.json());
 
-// Configura o Swagger UI na rota /api/docs (Requisito da Entrega 1)
+// Swagger UI em /api/docs
 setupSwagger(app);
 
-// Registra os módulos de rotas sob seus respectivos prefixos REST
-app.use('/api/v1/users', pokemonRoutes);
-app.use('/api/v1/trainers', trainerRoutes);
 app.use('/api/v1/pokedex', pokedexRoutes);
+app.use('/api/v1/pokemons', pokemonRoutes);
+app.use('/api/v1/trainers', trainerRoutes);
 app.use('/api/v1/trainers', captureRoutes);
 
+// Precisa ser o último: recebe os erros de todas as rotas
 app.use(errorHandler);
 
-const PORT = 3333;
+const PORT = Number(process.env.PORT) || 3333;
 
 app.listen(PORT, () => {
   console.log(` [server]: Servidor rodando em http://localhost:${PORT}`);

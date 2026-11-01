@@ -1,5 +1,5 @@
+import { NotFoundError } from '@domain/errors/NotFoundError';
 import { ITrainerRepository } from '@domain/repositories/ITrainerRepository';
-import NotFoundError from '@domain/errors/NotFoundError';
 
 export class DeleteTrainerUseCase {
   constructor(private trainerRepository: ITrainerRepository) {}

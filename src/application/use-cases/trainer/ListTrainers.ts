@@ -5,6 +5,6 @@ export class ListTrainersUseCase {
   constructor(private trainerRepository: ITrainerRepository) {}
 
   async execute(city?: string): Promise<Trainer[]> {
-    return this.trainerRepository.findAll(city?.trim() || undefined);
+    return this.trainerRepository.findAll(city);
   }
 }

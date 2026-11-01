@@ -4,7 +4,7 @@ import { IPokemonRepository } from '@domain/repositories/IPokemonRepository';
 export class ListPokemonsUseCase {
   constructor(private pokemonRepository: IPokemonRepository) {}
 
-  async execute(): Promise<Pokemon[]> {
-    return await this.pokemonRepository.findAll();
+  async execute(type?: string): Promise<Pokemon[]> {
+    return this.pokemonRepository.findAll(type);
   }
 }

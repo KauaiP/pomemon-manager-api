@@ -1,11 +1,11 @@
 import { Pokemon } from '@domain/entities/Pokemon';
 
 export interface IPokemonRepository {
-  findAll(): Promise<Pokemon[]>;
-  findByType(type: string): Promise<Pokemon[] | null>;
-  findById(id: string): Promise<Pokemon | null>;
-  create(pokemon: Pokemon): Promise<Pokemon>;
-  update(id: string, data: Partial<Pokemon>): Promise<Pokemon | null>;
-  delete(id: string): Promise<boolean>;
-  updateLevel(id: string, level: number): Promise<void>;
+  findAll(type?: string): Promise<Pokemon[]>;
+  findById(id: number): Promise<Pokemon | null>;
+  findByName(name: string): Promise<Pokemon | null>;
+  /** Salva no catálogo; se o Pokémon já existir, devolve o que está salvo. */
+  save(pokemon: Pokemon): Promise<Pokemon>;
+  /** false = não encontrado. Lança ConflictError se o Pokémon estiver no time de alguém. */
+  delete(id: number): Promise<boolean>;
 }

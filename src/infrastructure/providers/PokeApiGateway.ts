@@ -1,10 +1,7 @@
 import { z } from 'zod';
+import { Pokemon } from '@domain/entities/Pokemon';
 import { AppError } from '@domain/errors/app-error';
-import {
-  IPokeApiGateway,
-  PokeApiPokemon,
-  PokeApiStats,
-} from '@domain/gateways/IPokeApiGateway';
+import { IPokeApiGateway } from '@domain/gateways/IPokeApiGateway';
 
 // Valida o que vem da API externa: se ela mudar o formato, falhamos aqui
 // com um erro claro, em vez de propagar dados quebrados para o domínio.
@@ -36,7 +33,7 @@ export class PokeApiGateway implements IPokeApiGateway {
     private readonly timeoutMs: number = 5000,
   ) {}
 
-  async getPokemon(nameOrId: string | number): Promise<PokeApiPokemon | null> {
+  async getPokemon(nameOrId: string | number): Promise<Pokemon | null> {
     const url = `${this.baseUrl}/pokemon/${encodeURIComponent(
       String(nameOrId).toLowerCase(),
     )}`;
@@ -71,32 +68,28 @@ export class PokeApiGateway implements IPokeApiGateway {
       throw new AppError('Resposta inesperada da PokeAPI', 502);
     }
 
+    // Traduz o formato da PokéAPI para a entidade do domínio
     const data = parsed.data;
     const stat = (name: string): number =>
       data.stats.find((s) => s.stat.name === name)?.base_stat ?? 0;
 
-    const stats: PokeApiStats = {
-      hp: stat('hp') || 1,
-      attack: stat('attack'),
-      defense: stat('defense'),
-      specialAttack: stat('special-attack'),
-      specialDefense: stat('special-defense'),
-      speed: stat('speed'),
-    };
-
-    const sprite = data.sprites.front_default;
-
-    return {
+    return new Pokemon({
       id: data.id,
       name: data.name,
       types: data.types.map((t) => t.type.name),
-      hp: stats.hp,
+      imageUrl:
+        data.sprites.other?.['official-artwork']?.front_default ??
+        data.sprites.front_default,
       height: data.height,
       weight: data.weight,
-      sprite,
-      imageUrl:
-        data.sprites.other?.['official-artwork']?.front_default ?? sprite,
-      stats,
-    };
+      stats: {
+        hp: stat('hp'),
+        attack: stat('attack'),
+        defense: stat('defense'),
+        specialAttack: stat('special-attack'),
+        specialDefense: stat('special-defense'),
+        speed: stat('speed'),
+      },
+    });
   }
 }

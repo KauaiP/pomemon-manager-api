@@ -1,39 +1,44 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "version": "1.0.0",
+    "version": "2.0.0",
     "title": "Pokemon Manager API",
     "description": "API de gerenciamento de Pokémon desenvolvida para a disciplina Tópicos Especiais em Engenharia de Software (UFF)"
   },
   "servers": [
     {
-      "url": "http://localhost:3333/"
+      "url": "http://localhost:3333"
     }
   ],
   "tags": [
     {
+      "name": "Pokedex",
+      "description": "Consulta direta na PokéAPI"
+    },
+    {
       "name": "Pokemons",
-      "description": "Endpoints de gerenciamento de pokemons"
+      "description": "Catálogo local de Pokémon (dados da PokéAPI)"
     },
     {
       "name": "Trainers",
-      "description": "Endpoints de gerenciamento de treinadores"
+      "description": "Treinadores e seus times"
     }
   ],
   "paths": {
-    "/api/v1/users/": {
+    "/api/v1/pokedex/search": {
       "get": {
         "tags": [
-          "Pokemons"
+          "Pokedex"
         ],
-        "summary": "Lista todos os pokemons",
-        "description": "Endpoint para listar pokemons cadastrados, com filtro opcional por tipo.",
+        "summary": "Consulta um Pokémon direto na PokéAPI (não salva nada)",
+        "description": "",
         "parameters": [
           {
-            "name": "type",
+            "name": "name",
             "in": "query",
-            "required": false,
-            "description": "Filtra os Pokémon por tipo (ex: Fire, Water)",
+            "description": "Nome do Pokémon",
+            "required": true,
+            "example": "pikachu",
             "schema": {
               "type": "string"
             }
@@ -41,7 +46,48 @@
         ],
         "responses": {
           "200": {
-            "description": "Lista de Pokémon retornada com sucesso.",
+            "description": "Pokémon encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pokemon"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetro inválido"
+          },
+          "404": {
+            "description": "Não existe na PokéAPI"
+          },
+          "502": {
+            "description": "PokéAPI indisponível"
+          }
+        }
+      }
+    },
+    "/api/v1/pokemons/": {
+      "get": {
+        "tags": [
+          "Pokemons"
+        ],
+        "summary": "Lista os Pokémon do catálogo",
+        "description": "",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Filtra por tipo (ex.: fire, water)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista do catálogo",
             "content": {
               "application/json": {
                 "schema": {
@@ -54,62 +100,14 @@
             }
           }
         }
-      },
-      "post": {
-        "tags": [
-          "Pokemons"
-        ],
-        "summary": "Cria um novo pokemon",
-        "description": "",
-        "responses": {
-          "201": {
-            "description": "Pokémon cadastrado com sucesso.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string",
-                      "example": "Pokémon cadastrado com sucesso!"
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/Pokemon"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Campos obrigatórios ausentes ou ID já existente.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PokemonInput"
-              }
-            }
-          }
-        }
       }
     },
-    "/api/v1/users/{id}": {
+    "/api/v1/pokemons/{id}": {
       "get": {
         "tags": [
           "Pokemons"
         ],
-        "summary": "Busca um pokemon pelo ID",
+        "summary": "Busca um Pokémon do catálogo pelo número da PokéAPI",
         "description": "",
         "parameters": [
           {
@@ -119,12 +117,79 @@
             "schema": {
               "type": "string"
             },
-            "example": "1"
+            "example": 25
           }
         ],
         "responses": {
           "200": {
-            "description": "Pokémon encontrado.",
+            "description": "Pokémon encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pokemon"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id inválido"
+          },
+          "404": {
+            "description": "Não está no catálogo"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Pokemons"
+        ],
+        "summary": "Remove um Pokémon do catálogo",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removido"
+          },
+          "404": {
+            "description": "Não está no catálogo"
+          },
+          "409": {
+            "description": "Pertence a algum treinador"
+          }
+        }
+      }
+    },
+    "/api/v1/pokemons/import/{nameOrId}": {
+      "post": {
+        "tags": [
+          "Pokemons"
+        ],
+        "summary": "Importa um Pokémon da PokéAPI para o catálogo",
+        "description": "",
+        "parameters": [
+          {
+            "name": "nameOrId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "pikachu"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Pokémon importado",
             "content": {
               "application/json": {
                 "schema": {
@@ -134,203 +199,13 @@
             }
           },
           "404": {
-            "description": "Pokémon não encontrado.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "Pokemons"
-        ],
-        "summary": "Atualiza um pokemon existente",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "example": "1"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Pokémon atualizado com sucesso.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string",
-                      "example": "Pokémon atualizado com sucesso!"
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/Pokemon"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Nenhum campo válido enviado.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Pokémon não encontrado.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PokemonUpdateInput"
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Pokemons"
-        ],
-        "summary": "Remove um pokemon do catálogo",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "example": "1"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Pokémon removido com sucesso (sem conteúdo de retorno)."
-          },
-          "404": {
-            "description": "Pokémon não encontrado.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/users/{id}/level": {
-      "patch": {
-        "tags": [
-          "Pokemons"
-        ],
-        "summary": "Atualiza o level de um pokemon",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "example": "1"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Level atualizado com sucesso."
-          },
-          "400": {
-            "description": "Level inválido ou pokemon não encontrado.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "level"
-                ],
-                "properties": {
-                  "level": {
-                    "type": "integer",
-                    "example": 15
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/users/import/{nameOrId}": {
-      "post": {
-        "tags": [
-          "Pokemons"
-        ],
-        "summary": "Importa um Pokémon da PokeAPI para o catálogo",
-        "description": "Busca por nome ou número (ex.: pikachu, 25) e cadastra no catálogo com level 1.",
-        "parameters": [
-          {
-            "name": "nameOrId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Pokémon importado"
-          },
-          "404": {
-            "description": "Não existe na PokeAPI"
+            "description": "Não existe na PokéAPI"
           },
           "409": {
-            "description": "Já existe no catálogo"
+            "description": "Já está no catálogo"
           },
           "502": {
-            "description": "PokeAPI indisponível"
+            "description": "PokéAPI indisponível"
           }
         }
       }
@@ -341,7 +216,7 @@
           "Trainers"
         ],
         "summary": "Lista os treinadores",
-        "description": "Retorna todos os treinadores, com filtro opcional por cidade.",
+        "description": "",
         "parameters": [
           {
             "name": "city",
@@ -367,7 +242,14 @@
         "description": "",
         "responses": {
           "201": {
-            "description": "Treinador criado"
+            "description": "Treinador criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
           },
           "400": {
             "description": "Dados inválidos"
@@ -407,7 +289,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Treinador encontrado"
+            "description": "Treinador encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
           },
           "400": {
             "description": "ID inválido"
@@ -462,7 +351,7 @@
         "tags": [
           "Trainers"
         ],
-        "summary": "Remove um treinador",
+        "summary": "Remove um treinador (e as capturas dele)",
         "description": "",
         "parameters": [
           {
@@ -487,48 +376,13 @@
         }
       }
     },
-    "/api/v1/pokedex/search": {
-      "get": {
-        "tags": [
-          "Pokedex"
-        ],
-        "summary": "Consulta um Pokémon direto na PokeAPI",
-        "description": "Busca por nome (ex.: pikachu) e devolve o DTO formatado: id, nome, tipos, imagem e atributos base.",
-        "parameters": [
-          {
-            "name": "name",
-            "in": "query",
-            "description": "Nome do Pokémon",
-            "required": true,
-            "example": "pikachu",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Pokémon encontrado"
-          },
-          "400": {
-            "description": "Parâmetro inválido"
-          },
-          "404": {
-            "description": "Não existe na PokeAPI"
-          },
-          "502": {
-            "description": "PokeAPI indisponível"
-          }
-        }
-      }
-    },
     "/api/v1/trainers/{trainerId}/captures": {
       "post": {
         "tags": [
           "Trainers"
         ],
         "summary": "Captura um Pokémon para o time do treinador",
-        "description": "Busca imagem, atributos e tipos na PokeAPI e salva a captura. Regra: máximo de 6 Pokémon no time ativo.",
+        "description": "Usa o Pokémon do catálogo; se ele ainda não estiver lá, busca na PokéAPI e salva. Regra: máximo de 6 Pokémon no time ativo.",
         "parameters": [
           {
             "name": "trainerId",
@@ -553,7 +407,7 @@
             "description": "Time ativo já está cheio (6 Pokémon)"
           },
           "502": {
-            "description": "PokeAPI indisponível"
+            "description": "PokéAPI indisponível"
           }
         },
         "requestBody": {
@@ -605,73 +459,62 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
-            "example": "1"
+            "type": "number",
+            "example": 25
           },
           "name": {
             "type": "string",
-            "example": "Bulbasaur"
+            "example": "pikachu"
           },
-          "type": {
+          "types": {
+            "type": "array",
+            "example": [
+              "electric"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "imageUrl": {
             "type": "string",
-            "example": "Grass"
+            "example": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"
           },
-          "hp": {
+          "height": {
             "type": "number",
-            "example": 45
-          }
-        }
-      },
-      "PokemonInput": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "25"
+            "example": 4
           },
-          "name": {
-            "type": "string",
-            "example": "Pikachu"
-          },
-          "type": {
-            "type": "string",
-            "example": "Electric"
-          },
-          "hp": {
+          "weight": {
             "type": "number",
-            "example": 35
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "type",
-          "hp"
-        ]
-      },
-      "PokemonUpdateInput": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "Pikachu"
+            "example": 60
           },
-          "type": {
-            "type": "string",
-            "example": "Electric"
-          },
-          "hp": {
-            "type": "number",
-            "example": 35
-          }
-        }
-      },
-      "ErrorResponse": {
-        "type": "object",
-        "properties": {
-          "error": {
-            "type": "string",
-            "example": "Pokémon não encontrado no catálogo."
+          "stats": {
+            "type": "object",
+            "properties": {
+              "hp": {
+                "type": "number",
+                "example": 35
+              },
+              "attack": {
+                "type": "number",
+                "example": 55
+              },
+              "defense": {
+                "type": "number",
+                "example": 40
+              },
+              "specialAttack": {
+                "type": "number",
+                "example": 50
+              },
+              "specialDefense": {
+                "type": "number",
+                "example": 50
+              },
+              "speed": {
+                "type": "number",
+                "example": 90
+              }
+            }
           }
         }
       },
@@ -736,6 +579,31 @@
           "city": {
             "type": "string",
             "example": "Pallet Town"
+          }
+        }
+      },
+      "CaptureInput": {
+        "type": "object",
+        "properties": {
+          "pokemonName": {
+            "type": "string",
+            "example": "pikachu"
+          }
+        },
+        "required": [
+          "pokemonName"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 404
+          },
+          "message": {
+            "type": "string",
+            "example": "Treinador não encontrado"
           }
         }
       }

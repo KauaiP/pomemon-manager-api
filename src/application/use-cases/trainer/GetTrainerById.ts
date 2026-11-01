@@ -1,6 +1,6 @@
 import { Trainer } from '@domain/entities/Trainer';
+import { NotFoundError } from '@domain/errors/NotFoundError';
 import { ITrainerRepository } from '@domain/repositories/ITrainerRepository';
-import NotFoundError from '@domain/errors/NotFoundError';
 
 export class GetTrainerByIdUseCase {
   constructor(private trainerRepository: ITrainerRepository) {}
