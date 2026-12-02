@@ -6,14 +6,15 @@ Projeto desenvolvido para a disciplina de Tópicos Especiais em Engenharia de So
 
 ## Entregas
 
-| Entrega | O que foi adicionado |
-|---|---|
-| MVP anterior | Catálogo de Pokémon (CRUD, filtro por tipo, estatísticas), repositório em memória, documentação Swagger |
-| MVP atual | PostgreSQL com Prisma, Docker Compose, **Pokédex (PokéAPI)**, **Treinadores**, **Capturas com limite de 6 no time ativo** e **time do treinador**, validação com Zod e tratamento global de erros |
+| Entrega      | O que foi adicionado                                                                                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MVP anterior | Catálogo de Pokémon (CRUD, filtro por tipo, estatísticas), repositório em memória, documentação Swagger                                                                                           |
+| MVP atual    | PostgreSQL com Prisma, Docker Compose, **Pokédex (PokéAPI)**, **Treinadores**, **Capturas com limite de 6 no time ativo** e **time do treinador**, validação com Zod e tratamento global de erros |
 
 ## Funcionalidades
 
 **Catálogo de Pokémon**
+
 - Listagem de Pokémon, com filtro opcional por tipo
 - Busca de um Pokémon específico por ID
 - Cadastro, atualização parcial e remoção
@@ -22,15 +23,18 @@ Projeto desenvolvido para a disciplina de Tópicos Especiais em Engenharia de So
 - Estatísticas gerais do catálogo (total de registros e contagem por tipo)
 
 **Pokédex (PokéAPI)**
+
 - Consulta de um Pokémon por nome direto na PokéAPI, retornando um DTO formatado (id, nome, tipos, imagem e atributos base)
 
 **Treinadores e capturas**
+
 - Cadastro de treinadores (e-mail único)
 - Captura de Pokémon para um treinador: o nome do Pokémon é consultado na PokéAPI e a captura (imagem, tipos e atributos base) é salva no banco
 - **Regra de negócio:** um treinador não pode ter mais de **6 Pokémon no time ativo**
 - Listagem do time atual do treinador
 
 **Qualidade e robustez**
+
 - Validação de payload (body, params e query) com **Zod**
 - Tratamento global de erros com `AppError` e respostas padronizadas
 - Documentação interativa via Swagger / OpenAPI 3.0
@@ -117,13 +121,13 @@ cp .env.example .env
 
 ### Variáveis de ambiente (`.env`)
 
-| Variável | Descrição |
-|---|---|
-| `PORT` | Porta da API (padrão `3333`) |
-| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT` | Credenciais e porta do PostgreSQL |
-| `PGADMIN_DEFAULT_EMAIL`, `PGADMIN_DEFAULT_PASSWORD`, `PGADMIN_PORT` | Acesso ao pgAdmin |
-| `DATABASE_URL` | URL do banco usada pelo Prisma. Fora do Docker o host é `localhost`; dentro do Compose o host é `postgres` (o `docker-compose.yml` já define isso para a API) |
-| `POKEAPI_BASE_URL` | (opcional) URL base da PokéAPI. Padrão: `https://pokeapi.co/api/v2` |
+| Variável                                                             | Descrição                                                                                                                                                     |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                                                               | Porta da API (padrão `3333`)                                                                                                                                  |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT` | Credenciais e porta do PostgreSQL                                                                                                                             |
+| `PGADMIN_DEFAULT_EMAIL`, `PGADMIN_DEFAULT_PASSWORD`, `PGADMIN_PORT`  | Acesso ao pgAdmin                                                                                                                                             |
+| `DATABASE_URL`                                                       | URL do banco usada pelo Prisma. Fora do Docker o host é `localhost`; dentro do Compose o host é `postgres` (o `docker-compose.yml` já define isso para a API) |
+| `POKEAPI_BASE_URL`                                                   | (opcional) URL base da PokéAPI. Padrão: `https://pokeapi.co/api/v2`                                                                                           |
 
 > O arquivo `.env` contém credenciais e **não deve ser versionado**.
 
@@ -135,11 +139,11 @@ cp .env.example .env
 docker compose up --build -d
 ```
 
-| Serviço | Endereço |
-|---|---|
-| API | `http://localhost:3333` |
+| Serviço | Endereço                         |
+| ------- | -------------------------------- |
+| API     | `http://localhost:3333`          |
 | Swagger | `http://localhost:3333/api/docs` |
-| pgAdmin | `http://localhost:5050` |
+| pgAdmin | `http://localhost:5050`          |
 
 Os dados do banco ficam no volume `postgres_data` e sobrevivem a `docker compose down`. O comando `docker compose down -v` apaga o volume **e os dados**.
 
@@ -220,34 +224,34 @@ Nela é possível visualizar todos os endpoints disponíveis e testá-los direta
 
 ### Pokédex
 
-| Método | Rota | Descrição |
-|---|---|---|
-| GET | `/api/v1/pokedex/search?name=pikachu` | Consulta um Pokémon direto na PokéAPI e retorna o DTO formatado |
+| Método | Rota                                  | Descrição                                                       |
+| ------ | ------------------------------------- | --------------------------------------------------------------- |
+| GET    | `/api/v1/pokedex/search?name=pikachu` | Consulta um Pokémon direto na PokéAPI e retorna o DTO formatado |
 
 ### Treinadores e capturas
 
-| Método | Rota | Descrição |
-|---|---|---|
-| POST | `/api/v1/trainers` | Cadastra um treinador |
-| GET | `/api/v1/trainers` | Lista treinadores (filtro opcional `?city=`) |
-| GET | `/api/v1/trainers/:id` | Busca um treinador pelo ID (UUID) |
-| PUT | `/api/v1/trainers/:id` | Atualiza um treinador (parcial) |
-| DELETE | `/api/v1/trainers/:id` | Remove um treinador |
-| POST | `/api/v1/trainers/:trainerId/captures` | Captura um Pokémon para o time (máx. 6 ativos) |
-| GET | `/api/v1/trainers/:trainerId/team` | Lista o time atual do treinador |
+| Método | Rota                                   | Descrição                                      |
+| ------ | -------------------------------------- | ---------------------------------------------- |
+| POST   | `/api/v1/trainers`                     | Cadastra um treinador                          |
+| GET    | `/api/v1/trainers`                     | Lista treinadores (filtro opcional `?city=`)   |
+| GET    | `/api/v1/trainers/:id`                 | Busca um treinador pelo ID (UUID)              |
+| PUT    | `/api/v1/trainers/:id`                 | Atualiza um treinador (parcial)                |
+| DELETE | `/api/v1/trainers/:id`                 | Remove um treinador                            |
+| POST   | `/api/v1/trainers/:trainerId/captures` | Captura um Pokémon para o time (máx. 6 ativos) |
+| GET    | `/api/v1/trainers/:trainerId/team`     | Lista o time atual do treinador                |
 
 ### Catálogo de Pokémon
 
-| Método | Rota | Descrição |
-|---|---|---|
-| GET | `/api/v1/pokemons` | Lista todos os Pokémon (filtro opcional `?type=`) |
-| GET | `/api/v1/pokemons/stats` | Retorna estatísticas gerais do catálogo |
-| GET | `/api/v1/pokemons/:id` | Busca um Pokémon pelo ID |
-| POST | `/api/v1/pokemons` | Cadastra um novo Pokémon |
-| POST | `/api/v1/pokemons/import/:nameOrId` | Importa um Pokémon da PokéAPI para o catálogo |
-| PUT | `/api/v1/pokemons/:id` | Atualiza um Pokémon existente |
-| PATCH | `/api/v1/pokemons/:id/level` | Atualiza o level de um Pokémon |
-| DELETE | `/api/v1/pokemons/:id` | Remove um Pokémon do catálogo |
+| Método | Rota                                | Descrição                                         |
+| ------ | ----------------------------------- | ------------------------------------------------- |
+| GET    | `/api/v1/pokemons`                  | Lista todos os Pokémon (filtro opcional `?type=`) |
+| GET    | `/api/v1/pokemons/stats`            | Retorna estatísticas gerais do catálogo           |
+| GET    | `/api/v1/pokemons/:id`              | Busca um Pokémon pelo ID                          |
+| POST   | `/api/v1/pokemons`                  | Cadastra um novo Pokémon                          |
+| POST   | `/api/v1/pokemons/import/:nameOrId` | Importa um Pokémon da PokéAPI para o catálogo     |
+| PUT    | `/api/v1/pokemons/:id`              | Atualiza um Pokémon existente                     |
+| PATCH  | `/api/v1/pokemons/:id/level`        | Atualiza o level de um Pokémon                    |
+| DELETE | `/api/v1/pokemons/:id`              | Remove um Pokémon do catálogo                     |
 
 ### Exemplos
 
@@ -261,7 +265,14 @@ Nela é possível visualizar todos os endpoints disponíveis e testá-los direta
   "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
   "height": 4,
   "weight": 60,
-  "stats": { "hp": 35, "attack": 55, "defense": 40, "specialAttack": 50, "specialDefense": 50, "speed": 90 }
+  "stats": {
+    "hp": 35,
+    "attack": 55,
+    "defense": 40,
+    "specialAttack": 50,
+    "specialDefense": 50,
+    "speed": 90
+  }
 }
 ```
 
@@ -285,7 +296,7 @@ Nela é possível visualizar todos os endpoints disponíveis e testá-los direta
   "trainerName": "Ash Ketchum",
   "size": 1,
   "maxSize": 6,
-  "pokemons": [ { "name": "pikachu", "types": ["electric"], "stats": { "hp": 35 } } ]
+  "pokemons": [{ "name": "pikachu", "types": ["electric"], "stats": { "hp": 35 } }]
 }
 ```
 
@@ -297,13 +308,13 @@ Nela é possível visualizar todos os endpoints disponíveis e testá-los direta
 
 ### Códigos de erro
 
-| Código | Quando acontece |
-|---|---|
-| 400 | Payload inválido (Zod): corpo, parâmetro ou query fora do formato esperado |
-| 404 | Treinador, Pokémon ou registro não encontrado (inclusive na PokéAPI) |
-| 409 | Conflito: e-mail de treinador ou ID de Pokémon já cadastrado |
-| 422 | Regra de negócio violada: o time ativo já tem 6 Pokémon |
-| 502 | PokéAPI indisponível, com timeout ou com resposta inesperada |
+| Código | Quando acontece                                                            |
+| ------ | -------------------------------------------------------------------------- |
+| 400    | Payload inválido (Zod): corpo, parâmetro ou query fora do formato esperado |
+| 404    | Treinador, Pokémon ou registro não encontrado (inclusive na PokéAPI)       |
+| 409    | Conflito: e-mail de treinador ou ID de Pokémon já cadastrado               |
+| 422    | Regra de negócio violada: o time ativo já tem 6 Pokémon                    |
+| 502    | PokéAPI indisponível, com timeout ou com resposta inesperada               |
 
 ## Qualidade de código
 
