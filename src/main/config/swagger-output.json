@@ -1,16 +1,25 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "version": "2.0.0",
+    "version": "4.0.0",
     "title": "Pokemon Manager API",
     "description": "API de gerenciamento de Pokémon desenvolvida para a disciplina Tópicos Especiais em Engenharia de Software (UFF)"
   },
   "servers": [
     {
-      "url": "http://localhost:3333"
+      "url": "/",
+      "description": "Servidor atual"
     }
   ],
   "tags": [
+    {
+      "name": "Auth",
+      "description": "Cadastro, login e tokens"
+    },
+    {
+      "name": "Me",
+      "description": "Rotas do treinador autenticado (precisam de token)"
+    },
     {
       "name": "Pokedex",
       "description": "Consulta direta na PokéAPI"
@@ -25,13 +34,506 @@
     }
   ],
   "paths": {
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Cadastra um treinador (senha guardada com bcrypt)",
+        "description": "Todo cadastro nasce com o papel TRAINER.",
+        "responses": {
+          "200": {
+            "description": "Novos tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Treinador criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Sessão encerrada"
+          },
+          "400": {
+            "description": "Dados inválidos ou senha fraca"
+          },
+          "401": {
+            "description": "Refresh token inválido, expirado ou já usado"
+          },
+          "409": {
+            "description": "E-mail já cadastrado"
+          },
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Autentica e devolve o access token (JWT) e o refresh token",
+        "description": "Todo cadastro nasce com o papel TRAINER.",
+        "responses": {
+          "200": {
+            "description": "Autenticado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Treinador criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Sessão encerrada"
+          },
+          "400": {
+            "description": "Dados inválidos ou senha fraca"
+          },
+          "401": {
+            "description": "E-mail ou senha inválidos"
+          },
+          "409": {
+            "description": "E-mail já cadastrado"
+          },
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Troca o refresh token por um novo par de tokens",
+        "description": "Cada refresh token só pode ser usado uma vez (rotação).",
+        "responses": {
+          "200": {
+            "description": "Novos tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Treinador criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Sessão encerrada"
+          },
+          "400": {
+            "description": "Dados inválidos ou senha fraca"
+          },
+          "401": {
+            "description": "Refresh token inválido, expirado ou já usado"
+          },
+          "409": {
+            "description": "E-mail já cadastrado"
+          },
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Encerra a sessão (revoga o refresh token)",
+        "description": "Todo cadastro nasce com o papel TRAINER.",
+        "responses": {
+          "200": {
+            "description": "Novos tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Treinador criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Sessão encerrada"
+          },
+          "400": {
+            "description": "Dados inválidos ou senha fraca"
+          },
+          "401": {
+            "description": "Refresh token inválido, expirado ou já usado"
+          },
+          "409": {
+            "description": "E-mail já cadastrado"
+          },
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/": {
+      "get": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Dados do treinador autenticado",
+        "description": "Todo cadastro nasce com o papel TRAINER.",
+        "responses": {
+          "200": {
+            "description": "Perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Treinador criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Sessão encerrada"
+          },
+          "400": {
+            "description": "Dados inválidos ou senha fraca"
+          },
+          "401": {
+            "description": "Sem token ou token inválido"
+          },
+          "409": {
+            "description": "E-mail já cadastrado"
+          },
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/team": {
+      "get": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Time do treinador autenticado",
+        "description": "Todo cadastro nasce com o papel TRAINER.",
+        "responses": {
+          "200": {
+            "description": "Time ativo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Treinador criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Sessão encerrada"
+          },
+          "400": {
+            "description": "Dados inválidos ou senha fraca"
+          },
+          "401": {
+            "description": "Sem token ou token inválido"
+          },
+          "409": {
+            "description": "E-mail já cadastrado"
+          },
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/team/catch": {
+      "post": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Captura um Pokémon para o próprio time",
+        "description": "O treinador vem do token JWT. Regra: máximo de 6 Pokémon no time ativo.",
+        "responses": {
+          "200": {
+            "description": "Novos tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Pokémon capturado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Sessão encerrada"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Sem token ou token inválido"
+          },
+          "404": {
+            "description": "Pokémon não existe na PokéAPI"
+          },
+          "409": {
+            "description": "E-mail já cadastrado"
+          },
+          "422": {
+            "description": "Time ativo já está cheio (6 Pokémon)"
+          },
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
+          },
+          "502": {
+            "description": "PokéAPI indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaptureInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/team/{captureId}": {
+      "delete": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Solta um Pokémon do próprio time",
+        "description": "Use o id da captura (campo \"id\" de cada item em GET /me/team). Só o dono pode soltar.",
+        "parameters": [
+          {
+            "name": "captureId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Novos tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Treinador criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Pokémon solto"
+          },
+          "400": {
+            "description": "Dados inválidos ou senha fraca"
+          },
+          "401": {
+            "description": "Sem token ou token inválido"
+          },
+          "403": {
+            "description": "A captura é de outro treinador"
+          },
+          "404": {
+            "description": "Captura não encontrada"
+          },
+          "409": {
+            "description": "E-mail já cadastrado"
+          },
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshInput"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/pokedex/search": {
       "get": {
         "tags": [
           "Pokedex"
         ],
         "summary": "Consulta um Pokémon direto na PokéAPI (não salva nada)",
-        "description": "",
+        "description": "Todo cadastro nasce com o papel TRAINER.",
         "parameters": [
           {
             "name": "name",
@@ -55,14 +557,46 @@
               }
             }
           },
+          "201": {
+            "description": "Treinador criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Sessão encerrada"
+          },
           "400": {
             "description": "Parâmetro inválido"
+          },
+          "401": {
+            "description": "Refresh token inválido, expirado ou já usado"
           },
           "404": {
             "description": "Não existe na PokéAPI"
           },
+          "409": {
+            "description": "E-mail já cadastrado"
+          },
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
+          },
           "502": {
             "description": "PokéAPI indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshInput"
+              }
+            }
           }
         }
       }
@@ -73,7 +607,7 @@
           "Pokemons"
         ],
         "summary": "Lista os Pokémon do catálogo",
-        "description": "",
+        "description": "Todo cadastro nasce com o papel TRAINER.",
         "parameters": [
           {
             "name": "type",
@@ -98,6 +632,41 @@
                 }
               }
             }
+          },
+          "201": {
+            "description": "Treinador criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Sessão encerrada"
+          },
+          "400": {
+            "description": "Dados inválidos ou senha fraca"
+          },
+          "401": {
+            "description": "Refresh token inválido, expirado ou já usado"
+          },
+          "409": {
+            "description": "E-mail já cadastrado"
+          },
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshInput"
+              }
+            }
           }
         }
       }
@@ -108,7 +677,7 @@
           "Pokemons"
         ],
         "summary": "Busca um Pokémon do catálogo pelo número da PokéAPI",
-        "description": "",
+        "description": "Todo cadastro nasce com o papel TRAINER.",
         "parameters": [
           {
             "name": "id",
@@ -131,11 +700,43 @@
               }
             }
           },
+          "201": {
+            "description": "Treinador criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Sessão encerrada"
+          },
           "400": {
             "description": "id inválido"
           },
+          "401": {
+            "description": "Refresh token inválido, expirado ou já usado"
+          },
           "404": {
             "description": "Não está no catálogo"
+          },
+          "409": {
+            "description": "E-mail já cadastrado"
+          },
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshInput"
+              }
+            }
           }
         }
       },
@@ -143,8 +744,8 @@
         "tags": [
           "Pokemons"
         ],
-        "summary": "Remove um Pokémon do catálogo",
-        "description": "",
+        "summary": "Remove um Pokémon do catálogo (só GYM_LEADER)",
+        "description": "Todo cadastro nasce com o papel TRAINER.",
         "parameters": [
           {
             "name": "id",
@@ -157,14 +758,61 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Novos tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Treinador criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
           "204": {
             "description": "Removido"
+          },
+          "400": {
+            "description": "Dados inválidos ou senha fraca"
+          },
+          "401": {
+            "description": "Sem token ou token inválido"
+          },
+          "403": {
+            "description": "Não é GYM_LEADER"
           },
           "404": {
             "description": "Não está no catálogo"
           },
           "409": {
             "description": "Pertence a algum treinador"
+          },
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshInput"
+              }
+            }
           }
         }
       }
@@ -174,8 +822,8 @@
         "tags": [
           "Pokemons"
         ],
-        "summary": "Importa um Pokémon da PokéAPI para o catálogo",
-        "description": "",
+        "summary": "Importa um Pokémon da PokéAPI para o catálogo (precisa de login)",
+        "description": "Todo cadastro nasce com o papel TRAINER.",
         "parameters": [
           {
             "name": "nameOrId",
@@ -188,6 +836,16 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Novos tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
           "201": {
             "description": "Pokémon importado",
             "content": {
@@ -198,14 +856,41 @@
               }
             }
           },
+          "204": {
+            "description": "Sessão encerrada"
+          },
+          "400": {
+            "description": "Dados inválidos ou senha fraca"
+          },
+          "401": {
+            "description": "Sem token ou token inválido"
+          },
           "404": {
             "description": "Não existe na PokéAPI"
           },
           "409": {
             "description": "Já está no catálogo"
           },
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
+          },
           "502": {
             "description": "PokéAPI indisponível"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshInput"
+              }
+            }
           }
         }
       }
@@ -215,8 +900,8 @@
         "tags": [
           "Trainers"
         ],
-        "summary": "Lista os treinadores",
-        "description": "",
+        "summary": "Lista os treinadores (perfil público, sem e-mail)",
+        "description": "Todo cadastro nasce com o papel TRAINER.",
         "parameters": [
           {
             "name": "city",
@@ -230,17 +915,15 @@
         ],
         "responses": {
           "200": {
-            "description": "Lista de treinadores"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Trainers"
-        ],
-        "summary": "Cadastra um novo treinador",
-        "description": "",
-        "responses": {
+            "description": "Lista de treinadores",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
           "201": {
             "description": "Treinador criado",
             "content": {
@@ -251,11 +934,20 @@
               }
             }
           },
+          "204": {
+            "description": "Sessão encerrada"
+          },
           "400": {
-            "description": "Dados inválidos"
+            "description": "Dados inválidos ou senha fraca"
+          },
+          "401": {
+            "description": "Refresh token inválido, expirado ou já usado"
           },
           "409": {
             "description": "E-mail já cadastrado"
+          },
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
           }
         },
         "requestBody": {
@@ -263,7 +955,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TrainerInput"
+                "$ref": "#/components/schemas/RefreshInput"
               }
             }
           }
@@ -275,8 +967,8 @@
         "tags": [
           "Trainers"
         ],
-        "summary": "Busca um treinador pelo ID (UUID)",
-        "description": "",
+        "summary": "Busca um treinador pelo ID (perfil público)",
+        "description": "Todo cadastro nasce com o papel TRAINER.",
         "parameters": [
           {
             "name": "id",
@@ -293,16 +985,48 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "$ref": "#/components/schemas/PublicTrainer"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Treinador criado",
+            "content": {
+              "application/json": {
+                "schema": {
                   "$ref": "#/components/schemas/Trainer"
                 }
               }
             }
           },
+          "204": {
+            "description": "Sessão encerrada"
+          },
           "400": {
             "description": "ID inválido"
           },
+          "401": {
+            "description": "Refresh token inválido, expirado ou já usado"
+          },
           "404": {
             "description": "Treinador não encontrado"
+          },
+          "409": {
+            "description": "E-mail já cadastrado"
+          },
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshInput"
+              }
+            }
           }
         }
       },
@@ -310,8 +1034,8 @@
         "tags": [
           "Trainers"
         ],
-        "summary": "Atualiza dados de um treinador (parcial)",
-        "description": "",
+        "summary": "Atualiza um treinador (o próprio ou GYM_LEADER)",
+        "description": "Todo cadastro nasce com o papel TRAINER.",
         "parameters": [
           {
             "name": "id",
@@ -324,18 +1048,52 @@
         ],
         "responses": {
           "200": {
-            "description": "Treinador atualizado"
+            "description": "Treinador atualizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Treinador criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Sessão encerrada"
           },
           "400": {
             "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Sem token ou token inválido"
+          },
+          "403": {
+            "description": "Não é a sua conta"
           },
           "404": {
             "description": "Treinador não encontrado"
           },
           "409": {
             "description": "E-mail já cadastrado"
+          },
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -351,8 +1109,8 @@
         "tags": [
           "Trainers"
         ],
-        "summary": "Remove um treinador (e as capturas dele)",
-        "description": "",
+        "summary": "Remove um treinador e as capturas dele (o próprio ou GYM_LEADER)",
+        "description": "Todo cadastro nasce com o papel TRAINER.",
         "parameters": [
           {
             "name": "id",
@@ -364,74 +1122,75 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Novos tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Treinador criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
           "204": {
-            "description": "Removido com sucesso"
+            "description": "Removido"
           },
           "400": {
-            "description": "ID inválido"
+            "description": "Dados inválidos ou senha fraca"
+          },
+          "401": {
+            "description": "Sem token ou token inválido"
+          },
+          "403": {
+            "description": "Não é a sua conta"
           },
           "404": {
             "description": "Treinador não encontrado"
-          }
-        }
-      }
-    },
-    "/api/v1/trainers/{trainerId}/captures": {
-      "post": {
-        "tags": [
-          "Trainers"
-        ],
-        "summary": "Captura um Pokémon para o time do treinador",
-        "description": "Usa o Pokémon do catálogo; se ele ainda não estiver lá, busca na PokéAPI e salva. Regra: máximo de 6 Pokémon no time ativo.",
-        "parameters": [
-          {
-            "name": "trainerId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Pokémon capturado"
           },
-          "400": {
-            "description": "Dados inválidos"
+          "409": {
+            "description": "E-mail já cadastrado"
           },
-          "404": {
-            "description": "Treinador ou Pokémon não encontrado"
-          },
-          "422": {
-            "description": "Time ativo já está cheio (6 Pokémon)"
-          },
-          "502": {
-            "description": "PokéAPI indisponível"
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CaptureInput"
+                "$ref": "#/components/schemas/RefreshInput"
               }
             }
           }
         }
       }
     },
-    "/api/v1/trainers/{trainerId}/team": {
+    "/api/v1/trainers/{id}/team": {
       "get": {
         "tags": [
           "Trainers"
         ],
-        "summary": "Lista o time atual do treinador",
-        "description": "",
+        "summary": "Lista o time atual de um treinador",
+        "description": "Todo cadastro nasce com o papel TRAINER.",
         "parameters": [
           {
-            "name": "trainerId",
+            "name": "id",
             "in": "path",
             "required": true,
             "schema": {
@@ -441,19 +1200,142 @@
         ],
         "responses": {
           "200": {
-            "description": "Time ativo do treinador"
+            "description": "Time ativo do treinador",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Treinador criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Sessão encerrada"
           },
           "400": {
-            "description": "trainerId inválido"
+            "description": "ID inválido"
+          },
+          "401": {
+            "description": "Refresh token inválido, expirado ou já usado"
           },
           "404": {
             "description": "Treinador não encontrado"
+          },
+          "409": {
+            "description": "E-mail já cadastrado"
+          },
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trainers/{id}/role": {
+      "patch": {
+        "tags": [
+          "Trainers"
+        ],
+        "summary": "Altera o papel de acesso de um treinador (só GYM_LEADER)",
+        "description": "Todo cadastro nasce com o papel TRAINER.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Papel alterado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Treinador criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Sessão encerrada"
+          },
+          "400": {
+            "description": "Papel inválido"
+          },
+          "401": {
+            "description": "Sem token ou token inválido"
+          },
+          "403": {
+            "description": "Não é GYM_LEADER, ou tentou alterar o próprio papel"
+          },
+          "404": {
+            "description": "Treinador não encontrado"
+          },
+          "409": {
+            "description": "E-mail já cadastrado"
+          },
+          "429": {
+            "description": "Muitas tentativas falhas: aguarde"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleInput"
+              }
+            }
           }
         }
       }
     }
   },
   "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
     "schemas": {
       "Pokemon": {
         "type": "object",
@@ -537,13 +1419,38 @@
             "type": "string",
             "example": "Pallet Town"
           },
+          "role": {
+            "type": "string",
+            "example": "TRAINER"
+          },
           "createdAt": {
             "type": "string",
             "example": "2026-10-12T03:00:00.000Z"
           }
         }
       },
-      "TrainerInput": {
+      "PublicTrainer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "3f2b8c1e-9a4d-4e7b-8c11-2d5f6a7b8c90"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ash Ketchum"
+          },
+          "city": {
+            "type": "string",
+            "example": "Pallet Town"
+          },
+          "role": {
+            "type": "string",
+            "example": "TRAINER"
+          }
+        }
+      },
+      "RegisterInput": {
         "type": "object",
         "properties": {
           "name": {
@@ -557,12 +1464,86 @@
           "city": {
             "type": "string",
             "example": "Pallet Town"
+          },
+          "password": {
+            "type": "string",
+            "example": "pikachu123"
           }
         },
         "required": [
           "name",
           "email",
-          "city"
+          "city",
+          "password"
+        ]
+      },
+      "LoginInput": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "ash@pallet.com"
+          },
+          "password": {
+            "type": "string",
+            "example": "pikachu123"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "tokenType": {
+            "type": "string",
+            "example": "Bearer"
+          },
+          "accessToken": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          },
+          "expiresIn": {
+            "type": "number",
+            "example": 900
+          },
+          "refreshToken": {
+            "type": "string",
+            "example": "k1v8...base64url"
+          },
+          "refreshTokenExpiresAt": {
+            "type": "string",
+            "example": "2026-11-08T22:00:00.000Z"
+          },
+          "trainer": {
+            "$ref": "#/components/schemas/Trainer"
+          }
+        }
+      },
+      "RefreshInput": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "example": "k1v8...base64url"
+          }
+        },
+        "required": [
+          "refreshToken"
+        ]
+      },
+      "RoleInput": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "example": "GYM_LEADER"
+          }
+        },
+        "required": [
+          "role"
         ]
       },
       "TrainerUpdate": {

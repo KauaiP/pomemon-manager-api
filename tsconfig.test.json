@@ -1,0 +1,9 @@
+{
+  // Checagem de tipos dos testes e do seed (o tsconfig.json só cobre src/ para o build)
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true
+  },
+  "include": ["src/**/*.ts", "tests/**/*.ts", "prisma/seed.ts"]
+}

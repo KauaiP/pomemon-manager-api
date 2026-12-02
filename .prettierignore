@@ -1,0 +1,5 @@
+node_modules
+dist
+coverage
+src/main/config/swagger-output.json
+package-lock.json

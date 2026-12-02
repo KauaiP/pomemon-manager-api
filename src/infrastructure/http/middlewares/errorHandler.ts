@@ -1,6 +1,18 @@
 import { Request, Response, NextFunction } from 'express';
 import { AppError } from '@domain/errors/app-error';
 
+// Erros do express.json(): JSON quebrado (400) ou body grande demais (413)
+const isBodyParserError = (error: unknown): error is { status: number; type: string } =>
+  typeof error === 'object' &&
+  error !== null &&
+  typeof (error as { status?: unknown }).status === 'number' &&
+  typeof (error as { type?: unknown }).type === 'string';
+
+const BODY_ERRORS: Record<string, string> = {
+  'entity.parse.failed': 'JSON inválido no corpo da requisição',
+  'entity.too.large': 'Corpo da requisição grande demais (máx. 10kb)',
+};
+
 export function errorHandler(
   error: unknown,
   _req: Request,
@@ -13,15 +25,14 @@ export function errorHandler(
       .json({ statusCode: error.statusCode, message: error.message });
   }
 
-  // JSON mal formatado no body (erro lançado pelo express.json())
-  if (error instanceof SyntaxError && 'body' in error) {
-    return res
-      .status(400)
-      .json({ statusCode: 400, message: 'JSON inválido no corpo da requisição' });
+  if (isBodyParserError(error) && error.status < 500) {
+    return res.status(error.status).json({
+      statusCode: error.status,
+      message: BODY_ERRORS[error.type] ?? 'Requisição inválida',
+    });
   }
 
+  // Detalhes do erro só no log do servidor, nunca na resposta
   console.error(error);
-  return res
-    .status(500)
-    .json({ statusCode: 500, message: 'Erro interno no servidor.' });
+  return res.status(500).json({ statusCode: 500, message: 'Erro interno no servidor.' });
 }

@@ -1,0 +1,33 @@
+# Blueprint do Render: cria o serviço da API a partir do Dockerfile.
+# No painel do Render: New > Blueprint > escolha este repositório.
+services:
+  - type: web
+    name: pokemon-manager-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Connection string do Neon (a "direct", sem -pooler, com ?sslmode=require).
+      # sync: false = o Render pede o valor na criação; ele não fica no repositório.
+      - key: DATABASE_URL
+        sync: false
+      # O Render gera um segredo aleatório e forte
+      - key: JWT_SECRET
+        generateValue: true
+      # O Render fica na frente da API como proxy: o IP real vem no X-Forwarded-For
+      - key: TRUST_PROXY
+        value: '1'
+      - key: CORS_ORIGIN
+        value: '*'
+      - key: ACCESS_TOKEN_TTL_MINUTES
+        value: '15'
+      - key: REFRESH_TOKEN_TTL_DAYS
+        value: '7'
+      - key: RATE_LIMIT_MAX
+        value: '100'
+      - key: LOGIN_RATE_LIMIT_MAX
+        value: '5'

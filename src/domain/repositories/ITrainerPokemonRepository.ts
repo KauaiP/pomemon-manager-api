@@ -13,4 +13,6 @@ export interface ITrainerPokemonRepository {
   ): Promise<TrainerPokemon | null>;
 
   findActiveByTrainer(trainerId: string): Promise<TrainerPokemon[]>;
+  findById(captureId: string): Promise<TrainerPokemon | null>;
+  delete(captureId: string): Promise<boolean>;
 }

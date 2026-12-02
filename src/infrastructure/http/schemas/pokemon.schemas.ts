@@ -10,10 +10,7 @@ export const pokemonName = z
   .regex(/^[a-z0-9-]+$/, 'use apenas letras, números e hífen');
 
 export const pokemonIdParamSchema = z.object({
-  id: z.coerce
-    .number()
-    .int('id deve ser inteiro')
-    .positive('id deve ser maior que 0'),
+  id: z.coerce.number().int('id deve ser inteiro').positive('id deve ser maior que 0'),
 });
 
 export const listPokemonsQuerySchema = z.object({

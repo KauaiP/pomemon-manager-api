@@ -7,9 +7,7 @@ import { ITrainerPokemonRepository } from '@domain/repositories/ITrainerPokemonR
 import { prisma } from './prisma';
 import { toPokemonEntity } from './prismaPokemonRepository';
 
-const toEntity = (
-  row: TrainerPokemonRow & { pokemon: PokemonRow },
-): TrainerPokemon => ({
+const toEntity = (row: TrainerPokemonRow & { pokemon: PokemonRow }): TrainerPokemon => ({
   id: row.id,
   trainerId: row.trainerId,
   isActive: row.isActive,
@@ -49,5 +47,20 @@ export class PrismaTrainerPokemonRepository implements ITrainerPokemonRepository
       orderBy: { capturedAt: 'asc' },
     });
     return rows.map(toEntity);
+  }
+
+  async findById(captureId: string): Promise<TrainerPokemon | null> {
+    const row = await prisma.trainerPokemon.findUnique({
+      where: { id: captureId },
+      include: { pokemon: true },
+    });
+    return row ? toEntity(row) : null;
+  }
+
+  async delete(captureId: string): Promise<boolean> {
+    const { count } = await prisma.trainerPokemon.deleteMany({
+      where: { id: captureId },
+    });
+    return count > 0;
   }
 }

@@ -3,13 +3,14 @@ import { ConflictError } from '@domain/errors/ConflictError';
 import { NotFoundError } from '@domain/errors/NotFoundError';
 import {
   ITrainerRepository,
-  NewTrainerData,
+  UpdateTrainerData,
 } from '@domain/repositories/ITrainerRepository';
 
+// Só nome, e-mail e cidade. Papel tem rota própria (PATCH /role, só GYM_LEADER).
 export class UpdateTrainerUseCase {
   constructor(private trainerRepository: ITrainerRepository) {}
 
-  async execute(id: string, data: Partial<NewTrainerData>): Promise<Trainer> {
+  async execute(id: string, data: UpdateTrainerData): Promise<Trainer> {
     if (data.email) {
       const other = await this.trainerRepository.findByEmail(data.email);
       if (other && other.id !== id) {

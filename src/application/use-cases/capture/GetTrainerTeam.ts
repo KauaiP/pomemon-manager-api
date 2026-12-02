@@ -22,8 +22,7 @@ export class GetTrainerTeamUseCase {
     const trainer = await this.trainerRepository.findById(trainerId);
     if (!trainer) throw new NotFoundError('Treinador não encontrado');
 
-    const pokemons =
-      await this.trainerPokemonRepository.findActiveByTrainer(trainerId);
+    const pokemons = await this.trainerPokemonRepository.findActiveByTrainer(trainerId);
 
     return {
       trainerId,

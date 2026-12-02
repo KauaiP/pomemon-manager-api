@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { Pokemon } from '@domain/entities/Pokemon';
 import { AppError } from '@domain/errors/app-error';
 import { IPokeApiGateway } from '@domain/gateways/IPokeApiGateway';
+import { env } from '@main/config/env';
 
 // Valida o que vem da API externa: se ela mudar o formato, falhamos aqui
 // com um erro claro, em vez de propagar dados quebrados para o domínio.
@@ -18,9 +19,7 @@ const pokeApiResponseSchema = z.object({
     front_default: z.string().nullable(),
     other: z
       .object({
-        'official-artwork': z
-          .object({ front_default: z.string().nullable() })
-          .optional(),
+        'official-artwork': z.object({ front_default: z.string().nullable() }).optional(),
       })
       .optional(),
   }),
@@ -28,8 +27,7 @@ const pokeApiResponseSchema = z.object({
 
 export class PokeApiGateway implements IPokeApiGateway {
   constructor(
-    private readonly baseUrl: string = process.env.POKEAPI_BASE_URL ??
-      'https://pokeapi.co/api/v2',
+    private readonly baseUrl: string = env.POKEAPI_BASE_URL,
     private readonly timeoutMs: number = 5000,
   ) {}
 
@@ -50,10 +48,7 @@ export class PokeApiGateway implements IPokeApiGateway {
 
     if (response.status === 404) return null;
     if (!response.ok) {
-      throw new AppError(
-        `PokeAPI respondeu com status ${response.status}`,
-        502,
-      );
+      throw new AppError(`PokeAPI respondeu com status ${response.status}`, 502);
     }
 
     let body: unknown;

@@ -1,9 +1,11 @@
 import type { Trainer as TrainerRow } from '@prisma/client';
+import { Role } from '@domain/entities/Role';
 import { Trainer } from '@domain/entities/Trainer';
 import { ConflictError } from '@domain/errors/ConflictError';
 import {
   ITrainerRepository,
   NewTrainerData,
+  UpdateTrainerData,
 } from '@domain/repositories/ITrainerRepository';
 import { prisma } from './prisma';
 import {
@@ -46,10 +48,7 @@ export class PrismaTrainerRepository implements ITrainerRepository {
     return row ? toEntity(row) : null;
   }
 
-  async update(
-    id: string,
-    data: Partial<NewTrainerData>,
-  ): Promise<Trainer | null> {
+  async update(id: string, data: UpdateTrainerData): Promise<Trainer | null> {
     try {
       return toEntity(await prisma.trainer.update({ where: { id }, data }));
     } catch (error) {
@@ -62,9 +61,18 @@ export class PrismaTrainerRepository implements ITrainerRepository {
     }
   }
 
+  async updateRole(id: string, role: Role): Promise<Trainer | null> {
+    try {
+      return toEntity(await prisma.trainer.update({ where: { id }, data: { role } }));
+    } catch (error) {
+      if (prismaErrorCode(error) === PRISMA_NOT_FOUND) return null;
+      throw error;
+    }
+  }
+
   async delete(id: string): Promise<boolean> {
     try {
-      // As capturas do treinador são apagadas junto (onDelete: Cascade)
+      // Capturas e refresh tokens do treinador são apagados junto (onDelete: Cascade)
       await prisma.trainer.delete({ where: { id } });
       return true;
     } catch (error) {

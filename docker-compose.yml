@@ -13,6 +13,14 @@ services:
       PORT: 3333
       # Dentro da rede do Compose o host do banco é o NOME DO SERVIÇO (postgres), não localhost
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
+      # Segurança: sem JWT_SECRET válido a API não sobe (validação do .env com Zod)
+      JWT_SECRET: ${JWT_SECRET}
+      ACCESS_TOKEN_TTL_MINUTES: ${ACCESS_TOKEN_TTL_MINUTES:-15}
+      REFRESH_TOKEN_TTL_DAYS: ${REFRESH_TOKEN_TTL_DAYS:-7}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-100}
+      LOGIN_RATE_LIMIT_MAX: ${LOGIN_RATE_LIMIT_MAX:-5}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
     depends_on:
       postgres:
         condition: service_healthy
