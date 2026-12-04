@@ -1,4 +1,4 @@
-import { RequestHandler, Router } from 'express';
+import { Router } from 'express';
 import { validate } from '@infrastructure/http/middlewares/validate';
 import {
   loginBodySchema,
@@ -8,10 +8,7 @@ import {
 import { AppContainer } from '@main/container';
 import { makeAuthController } from '@main/factories/makeAuthFactory';
 
-export function makeAuthRoutes(
-  container: AppContainer,
-  loginRateLimiter: RequestHandler,
-): Router {
+export function makeAuthRoutes(container: AppContainer): Router {
   const authRoutes = Router();
   const authController = makeAuthController(container);
 
@@ -31,13 +28,9 @@ export function makeAuthRoutes(
     return authController.register(req, res);
   });
 
-  // loginRateLimiter: proteção contra brute force (tentativas de adivinhar a senha)
-  authRoutes.post(
-    '/login',
-    loginRateLimiter,
-    validate({ body: loginBodySchema }),
-    (req, res) => {
-      /*
+  // A proteção contra brute force (loginRateLimiter) é aplicada no app.ts
+  authRoutes.post('/login', validate({ body: loginBodySchema }), (req, res) => {
+    /*
     #swagger.tags = ['Auth']
     #swagger.summary = 'Autentica e devolve o access token (JWT) e o refresh token'
     #swagger.requestBody = {
@@ -48,9 +41,8 @@ export function makeAuthRoutes(
     #swagger.responses[401] = { description: 'E-mail ou senha inválidos' }
     #swagger.responses[429] = { description: 'Muitas tentativas falhas: aguarde' }
   */
-      return authController.signIn(req, res);
-    },
-  );
+    return authController.signIn(req, res);
+  });
 
   authRoutes.post('/refresh', validate({ body: refreshTokenBodySchema }), (req, res) => {
     /*

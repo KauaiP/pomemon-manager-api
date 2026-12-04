@@ -37,11 +37,15 @@ jobs:
       - name: Typecheck (tsc)
         run: npm run typecheck
 
+      # Gera a documentação antes dos testes: um deles confere se o Swagger está certo
+      - name: Gerar o Swagger
+        run: npm run swagger
+
       - name: Testes unitários e E2E (Vitest + Supertest)
         run: npm run test:coverage
 
       - name: Build
-        run: npm run swagger && npm run build
+        run: npm run build
 
   database:
     name: Migrations num PostgreSQL limpo

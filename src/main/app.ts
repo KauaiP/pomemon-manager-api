@@ -32,7 +32,9 @@ export function createApp(container: AppContainer): Express {
   // Swagger UI em /api/docs
   setupSwagger(app);
 
-  app.use('/api/v1/auth', makeAuthRoutes(container, limiters.login));
+ // Brute force: o limitador de login fica só na rota de login
+  app.use('/api/v1/auth/login', limiters.login);
+  app.use('/api/v1/auth', makeAuthRoutes(container));
   app.use('/api/v1/me', makeMeRoutes(container));
   app.use('/api/v1/pokedex', makePokedexRoutes(container));
   app.use('/api/v1/pokemons', makePokemonRoutes(container));
